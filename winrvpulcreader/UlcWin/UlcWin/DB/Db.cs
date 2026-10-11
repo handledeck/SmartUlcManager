@@ -1065,6 +1065,16 @@ namespace InterUlc.Db
       return false;
     }
 
+    public void DeleteNodes(List<ListViewItem> items) {
+      var con_ip = new NpgsqlConnection(this.__connection);
+      con_ip.Open();
+      foreach (var item in items)
+      {
+        ItemIp it = (ItemIp)item.Tag;
+        int res=con_ip.DeleteById<OrmDbNodes>(it.Id);
+      }
+      
+    }  
     
     public void _ViewRes(ListView list, int res, DateTime dt, EnumViewDevType enmDevType)
     {
@@ -1265,9 +1275,16 @@ namespace InterUlc.Db
           item.Value.MsgConfig = new DataMsg() { Message = (string)dr_ip[2], Date = item.Value.Date };
           if (dt.Year == dtRecord.Year && dt.Month == dtRecord.Month && dt.Day == dtRecord.Day)
           {
+            if (uc.CDOUT > 0)
+            {
+              it.ImageIndex = 25;
+            }
+            else {
+              it.ImageIndex = 0;
+            }
             item.Value.IsTrue = true;
             item.Value.IsMsgTrue = true;
-            it.ImageIndex = 0;
+            
             ++this.__isTrue;
           }
           else
@@ -1301,7 +1318,7 @@ namespace InterUlc.Db
           if (signal < -100)
           {
             if (item.Value.IsTrue)
-              it.ImageIndex = 10;
+              //it.ImageIndex = 10;
             it.UseItemStyleForSubItems = false;
             __net_isTrue++;
             sit.ForeColor = Color.Red;
@@ -1323,22 +1340,25 @@ namespace InterUlc.Db
           string it_core = string.Empty;
           if (!string.IsNullOrEmpty(uc.CORV))
           {
+
             string core = uc.CORV.Replace("\r\n", string.Empty);
 
             if (!core.Contains("12.01.830-B006"))
             {
-              it_core = "патч";
+              it_core = $"{uc.TECHN}(!патч)";
             }
             else
             {
-              it_core = "ok";
+              it_core = $"{uc.TECHN}";
             }
             it.SubItems.Add(it_core);
           }
+          else if (item.Value.UType == 0) {
+            it.SubItems.Add("2G");
+          }
           else
           {
-            //it.SubItems.Add(sbI);
-            it.SubItems.Add("----");
+            it.SubItems.Add(uc.TECHN);
           }
           if (!string.IsNullOrEmpty(uc.IMEI))
           {

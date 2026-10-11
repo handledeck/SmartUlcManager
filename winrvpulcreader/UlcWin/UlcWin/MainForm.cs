@@ -4557,7 +4557,18 @@ namespace UlcWin
             }
         }
 
-   
+    private void DeleteToolStripMenuItem_Click(object sender, EventArgs e)
+    {
+      var xx = this.__lvItemChecked;
+      __db.DeleteNodes(xx);
+      this.LstViewItm.Items.Clear();
+      __db.ViewRes(this.LstViewItm, __sel_node.Id, DateTime.Now,
+        (EnumViewDevType)this.tsComboBoxDev.SelectedIndex,
+        __sel_node.Text);
+      ReadStatusListView();
+    }
+
+    
   }
 
 

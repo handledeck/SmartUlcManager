@@ -32,7 +32,7 @@ namespace UlcWin
     {
       this.components = new System.ComponentModel.Container();
       System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(LoadForm));
-      PresentationControls.CheckBoxProperties checkBoxProperties2 = new PresentationControls.CheckBoxProperties();
+      PresentationControls.CheckBoxProperties checkBoxProperties1 = new PresentationControls.CheckBoxProperties();
       this.toolStrip1 = new System.Windows.Forms.ToolStrip();
       this.tsSelectShow = new System.Windows.Forms.ToolStripSplitButton();
       this.showAllToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -220,7 +220,7 @@ namespace UlcWin
             this.tsBtnEventLog,
             this.tsBtnAbout});
       this.toolStrip1.LayoutStyle = System.Windows.Forms.ToolStripLayoutStyle.HorizontalStackWithOverflow;
-      this.toolStrip1.Location = new System.Drawing.Point(0, 24);
+      this.toolStrip1.Location = new System.Drawing.Point(0, 0);
       this.toolStrip1.Name = "toolStrip1";
       this.toolStrip1.Size = new System.Drawing.Size(1443, 30);
       this.toolStrip1.TabIndex = 0;
@@ -446,7 +446,7 @@ namespace UlcWin
       // splitContainer1
       // 
       this.splitContainer1.Dock = System.Windows.Forms.DockStyle.Fill;
-      this.splitContainer1.Location = new System.Drawing.Point(0, 54);
+      this.splitContainer1.Location = new System.Drawing.Point(0, 30);
       this.splitContainer1.Name = "splitContainer1";
       // 
       // splitContainer1.Panel1
@@ -458,7 +458,7 @@ namespace UlcWin
       // splitContainer1.Panel2
       // 
       this.splitContainer1.Panel2.Controls.Add(this.splitContainer2);
-      this.splitContainer1.Size = new System.Drawing.Size(1443, 616);
+      this.splitContainer1.Size = new System.Drawing.Size(1443, 640);
       this.splitContainer1.SplitterDistance = 287;
       this.splitContainer1.TabIndex = 2;
       // 
@@ -469,7 +469,7 @@ namespace UlcWin
       this.panel2.Location = new System.Drawing.Point(0, 25);
       this.panel2.Name = "panel2";
       this.panel2.Padding = new System.Windows.Forms.Padding(1);
-      this.panel2.Size = new System.Drawing.Size(287, 591);
+      this.panel2.Size = new System.Drawing.Size(287, 615);
       this.panel2.TabIndex = 1;
       // 
       // treeView1
@@ -486,7 +486,7 @@ namespace UlcWin
       this.treeView1.Margin = new System.Windows.Forms.Padding(0);
       this.treeView1.Name = "treeView1";
       this.treeView1.SelectedImageIndex = 17;
-      this.treeView1.Size = new System.Drawing.Size(285, 589);
+      this.treeView1.Size = new System.Drawing.Size(285, 613);
       this.treeView1.StateImageList = this.imageList1;
       this.treeView1.TabIndex = 100000;
       this.treeView1.AfterExpand += new System.Windows.Forms.TreeViewEventHandler(this.treeView1_AfterExpand);
@@ -569,6 +569,7 @@ namespace UlcWin
       this.imageList1.Images.SetKeyName(22, "text_marked.ico");
       this.imageList1.Images.SetKeyName(23, "meter_stop");
       this.imageList1.Images.SetKeyName(24, "document_gear.png");
+      this.imageList1.Images.SetKeyName(25, "");
       // 
       // tsTreePanel
       // 
@@ -849,8 +850,8 @@ namespace UlcWin
       // 
       // checkBoxComboBox1
       // 
-      checkBoxProperties2.ForeColor = System.Drawing.SystemColors.ControlText;
-      this.checkBoxComboBox1.CheckBoxProperties = checkBoxProperties2;
+      checkBoxProperties1.ForeColor = System.Drawing.SystemColors.ControlText;
+      this.checkBoxComboBox1.CheckBoxProperties = checkBoxProperties1;
       this.checkBoxComboBox1.DisplayMemberSingleItem = "";
       this.checkBoxComboBox1.Font = new System.Drawing.Font("Verdana", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
       this.checkBoxComboBox1.FormattingEnabled = true;
@@ -1113,7 +1114,7 @@ namespace UlcWin
       this.tabMeter.Location = new System.Drawing.Point(4, 23);
       this.tabMeter.Name = "tabMeter";
       this.tabMeter.Padding = new System.Windows.Forms.Padding(3);
-      this.tabMeter.Size = new System.Drawing.Size(1142, 375);
+      this.tabMeter.Size = new System.Drawing.Size(1142, 359);
       this.tabMeter.TabIndex = 1;
       this.tabMeter.Text = "Счетчики";
       this.tabMeter.UseVisualStyleBackColor = true;
@@ -1125,7 +1126,7 @@ namespace UlcWin
       this.ulcMeterTreeView.Location = new System.Drawing.Point(3, 3);
       this.ulcMeterTreeView.Margin = new System.Windows.Forms.Padding(2);
       this.ulcMeterTreeView.Name = "ulcMeterTreeView";
-      this.ulcMeterTreeView.Size = new System.Drawing.Size(1136, 369);
+      this.ulcMeterTreeView.Size = new System.Drawing.Size(1136, 353);
       this.ulcMeterTreeView.TabIndex = 0;
       // 
       // imgTabs
@@ -1256,7 +1257,7 @@ namespace UlcWin
       this.tabRepair.ImageIndex = 11;
       this.tabRepair.Location = new System.Drawing.Point(4, 23);
       this.tabRepair.Name = "tabRepair";
-      this.tabRepair.Size = new System.Drawing.Size(1144, 205);
+      this.tabRepair.Size = new System.Drawing.Size(1144, 197);
       this.tabRepair.TabIndex = 1;
       this.tabRepair.Text = "Данные о ремонте контроллера";
       this.tabRepair.UseVisualStyleBackColor = true;
@@ -1278,7 +1279,7 @@ namespace UlcWin
       this.LstViewRepair.Location = new System.Drawing.Point(0, 0);
       this.LstViewRepair.MultiSelect = false;
       this.LstViewRepair.Name = "LstViewRepair";
-      this.LstViewRepair.Size = new System.Drawing.Size(1144, 205);
+      this.LstViewRepair.Size = new System.Drawing.Size(1144, 197);
       this.LstViewRepair.TabIndex = 0;
       this.LstViewRepair.UseCompatibleStateImageBehavior = false;
       this.LstViewRepair.View = System.Windows.Forms.View.Details;
