@@ -23,7 +23,7 @@ namespace UlcWin.win
     public string WorkText { get { return _wortxt; } set { _wortxt = value; } }
     public bool __complite_work = false;
     public List<ListViewItem> __lstItems = null;
-
+    public bool __isSavingToDb = false;
 
     public WaitForm(string header,Action worker, StateWaitForm stateWaitForm)
     {
@@ -81,7 +81,7 @@ namespace UlcWin.win
         var it = this.listView1.Items.Add("", 1);
         it.SubItems.Add(itemIp.Name);
         it.SubItems.Add(itemIp.Ip);
-        it.SubItems.Add(itemIp.UType == 1 ? "ULC 2" : "РВП-18");
+        it.SubItems.Add(itemIp.UType == 1 ? "ULC2" : itemIp.UType == 2 ? "РВП-18" : "ULC3-Lite");
         it.SubItems.Add(itemIp.Id.ToString());
         //it.SubItems.Add(ParceError(0));
         this.listView1.Items[listView1.Items.Count - 1].EnsureVisible();
@@ -215,6 +215,14 @@ namespace UlcWin.win
       }));
     }
 
+    public void SetCancelEnabled(bool enabled)
+    {
+      this.BeginInvoke(new Action(() =>
+      {
+        this.btnOperation.Enabled = enabled;
+      }));
+    }
+
     void Search() { 
     
     }
@@ -264,7 +272,7 @@ namespace UlcWin.win
           }
           else if (isUlc == 2)
           {
-            crlType = "ULC-3-Lite";
+            crlType = "ULC3-Lite";
           }
           else {
             crlType = "Неопознан";

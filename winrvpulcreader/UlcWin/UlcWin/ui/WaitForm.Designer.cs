@@ -36,8 +36,6 @@
       this.imlWait = new System.Windows.Forms.ImageList(this.components);
       this.timer1 = new System.Windows.Forms.Timer(this.components);
       this.imageList1 = new System.Windows.Forms.ImageList(this.components);
-      this.flowLayoutPanel1 = new System.Windows.Forms.FlowLayoutPanel();
-      this.btnOperation = new System.Windows.Forms.Button();
       this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
       this.listView1 = new System.Windows.Forms.ListView();
       this.Status = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
@@ -45,9 +43,11 @@
       this.Ip = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
       this.UType = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
       this.Error = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
+      this.panel1 = new System.Windows.Forms.Panel();
+      this.btnOperation = new System.Windows.Forms.Button();
       ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
-      this.flowLayoutPanel1.SuspendLayout();
       this.tableLayoutPanel1.SuspendLayout();
+      this.panel1.SuspendLayout();
       this.SuspendLayout();
       // 
       // progressBar
@@ -113,34 +113,14 @@
       this.imageList1.Images.SetKeyName(1, "delete2.ico");
       this.imageList1.Images.SetKeyName(2, "refresh.ico");
       // 
-      // flowLayoutPanel1
-      // 
-      this.flowLayoutPanel1.Controls.Add(this.btnOperation);
-      this.flowLayoutPanel1.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
-      this.flowLayoutPanel1.Location = new System.Drawing.Point(5, 416);
-      this.flowLayoutPanel1.Name = "flowLayoutPanel1";
-      this.flowLayoutPanel1.Size = new System.Drawing.Size(767, 30);
-      this.flowLayoutPanel1.TabIndex = 6;
-      // 
-      // btnOperation
-      // 
-      this.btnOperation.Location = new System.Drawing.Point(673, 3);
-      this.btnOperation.Margin = new System.Windows.Forms.Padding(3, 3, 5, 3);
-      this.btnOperation.Name = "btnOperation";
-      this.btnOperation.Size = new System.Drawing.Size(89, 25);
-      this.btnOperation.TabIndex = 6;
-      this.btnOperation.Text = "Отмена";
-      this.btnOperation.UseVisualStyleBackColor = true;
-      this.btnOperation.Click += new System.EventHandler(this.button2_Click);
-      // 
       // tableLayoutPanel1
       // 
       this.tableLayoutPanel1.AutoSize = true;
       this.tableLayoutPanel1.CellBorderStyle = System.Windows.Forms.TableLayoutPanelCellBorderStyle.Inset;
       this.tableLayoutPanel1.ColumnCount = 1;
       this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-      this.tableLayoutPanel1.Controls.Add(this.flowLayoutPanel1, 0, 1);
       this.tableLayoutPanel1.Controls.Add(this.listView1, 0, 0);
+      this.tableLayoutPanel1.Controls.Add(this.panel1, 0, 1);
       this.tableLayoutPanel1.Location = new System.Drawing.Point(2, 66);
       this.tableLayoutPanel1.Name = "tableLayoutPanel1";
       this.tableLayoutPanel1.RowCount = 2;
@@ -193,11 +173,33 @@
       this.Error.Text = "";
       this.Error.Width = 250;
       // 
+      // panel1
+      // 
+      this.panel1.Controls.Add(this.btnOperation);
+      this.panel1.Dock = System.Windows.Forms.DockStyle.Fill;
+      this.panel1.Location = new System.Drawing.Point(5, 416);
+      this.panel1.Name = "panel1";
+      this.panel1.Size = new System.Drawing.Size(767, 31);
+      this.panel1.TabIndex = 6;
+      // 
+      // btnOperation
+      // 
+      this.btnOperation.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right)));
+      this.btnOperation.Location = new System.Drawing.Point(325, 3);
+      this.btnOperation.Margin = new System.Windows.Forms.Padding(3, 3, 5, 3);
+      this.btnOperation.Name = "btnOperation";
+      this.btnOperation.RightToLeft = System.Windows.Forms.RightToLeft.No;
+      this.btnOperation.Size = new System.Drawing.Size(87, 25);
+      this.btnOperation.TabIndex = 7;
+      this.btnOperation.Text = "Отмена";
+      this.btnOperation.UseVisualStyleBackColor = true;
+      this.btnOperation.Click += new System.EventHandler(this.button2_Click);
+      // 
       // WaitForm
       // 
       this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
       this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-      this.ClientSize = new System.Drawing.Size(784, 519);
+      this.ClientSize = new System.Drawing.Size(780, 515);
       this.ControlBox = false;
       this.Controls.Add(this.tableLayoutPanel1);
       this.Controls.Add(this.pictureBox1);
@@ -206,15 +208,15 @@
       this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
       this.MaximizeBox = false;
       this.MinimizeBox = false;
-      //this.Name = "WaitForm";
+      this.Name.Text = "WaitForm";
       this.ShowIcon = false;
       this.ShowInTaskbar = false;
       this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
       this.Text = "Подождите...";
       this.TransparencyKey = System.Drawing.SystemColors.ActiveBorder;
       ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
-      this.flowLayoutPanel1.ResumeLayout(false);
       this.tableLayoutPanel1.ResumeLayout(false);
+      this.panel1.ResumeLayout(false);
       this.ResumeLayout(false);
       this.PerformLayout();
 
@@ -227,7 +229,6 @@
     private System.Windows.Forms.Timer timer1;
     private System.Windows.Forms.ImageList imageList1;
     public System.Windows.Forms.ProgressBar progressBar;
-        private System.Windows.Forms.FlowLayoutPanel flowLayoutPanel1;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel1;
         private System.Windows.Forms.ListView listView1;
         private System.Windows.Forms.ColumnHeader Status;
@@ -235,6 +236,7 @@
         private System.Windows.Forms.ColumnHeader Ip;
         private System.Windows.Forms.ColumnHeader UType;
         private System.Windows.Forms.ColumnHeader Error;
+    private System.Windows.Forms.Panel panel1;
     public System.Windows.Forms.Button btnOperation;
   }
 }

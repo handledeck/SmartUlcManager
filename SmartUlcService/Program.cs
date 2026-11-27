@@ -28,8 +28,8 @@ namespace WindowsService1
       __configIni = new ConfigIni();
       UlcSrvLog.InitUlcSrvLog();
       UlcSrvLog.Logger.Info("Инициализация службы");
-      //SmartUlcSrv smartUlcSrv = new SmartUlcSrv();
-      //UlcScheduleJob __ulcScheduleJob = new UlcScheduleJob(__configIni.Scheduler, new System.Threading.CancellationToken());
+      SmartUlcSrv smartUlcSrv = new SmartUlcSrv();
+      UlcScheduleJob __ulcScheduleJob = new UlcScheduleJob(__configIni.Scheduler, new System.Threading.CancellationToken());
 
       //Thread tr = new Thread(() =>
       //{

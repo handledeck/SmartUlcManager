@@ -1028,7 +1028,6 @@ namespace UlcWin
       this.tsUpdate.Name = "tsUpdate";
       this.tsUpdate.Size = new System.Drawing.Size(23, 20);
       this.tsUpdate.Text = "Обновить";
-      this.tsUpdate.Visible = false;
       this.tsUpdate.Click += new System.EventHandler(this.tsUpdate_Click);
       // 
       // btnAddController
@@ -1114,7 +1113,7 @@ namespace UlcWin
       this.tabMeter.Location = new System.Drawing.Point(4, 23);
       this.tabMeter.Name = "tabMeter";
       this.tabMeter.Padding = new System.Windows.Forms.Padding(3);
-      this.tabMeter.Size = new System.Drawing.Size(1142, 359);
+      this.tabMeter.Size = new System.Drawing.Size(1142, 375);
       this.tabMeter.TabIndex = 1;
       this.tabMeter.Text = "Счетчики";
       this.tabMeter.UseVisualStyleBackColor = true;
@@ -1126,7 +1125,7 @@ namespace UlcWin
       this.ulcMeterTreeView.Location = new System.Drawing.Point(3, 3);
       this.ulcMeterTreeView.Margin = new System.Windows.Forms.Padding(2);
       this.ulcMeterTreeView.Name = "ulcMeterTreeView";
-      this.ulcMeterTreeView.Size = new System.Drawing.Size(1136, 353);
+      this.ulcMeterTreeView.Size = new System.Drawing.Size(1136, 369);
       this.ulcMeterTreeView.TabIndex = 0;
       // 
       // imgTabs
@@ -1257,7 +1256,7 @@ namespace UlcWin
       this.tabRepair.ImageIndex = 11;
       this.tabRepair.Location = new System.Drawing.Point(4, 23);
       this.tabRepair.Name = "tabRepair";
-      this.tabRepair.Size = new System.Drawing.Size(1144, 197);
+      this.tabRepair.Size = new System.Drawing.Size(1144, 205);
       this.tabRepair.TabIndex = 1;
       this.tabRepair.Text = "Данные о ремонте контроллера";
       this.tabRepair.UseVisualStyleBackColor = true;
@@ -1279,7 +1278,7 @@ namespace UlcWin
       this.LstViewRepair.Location = new System.Drawing.Point(0, 0);
       this.LstViewRepair.MultiSelect = false;
       this.LstViewRepair.Name = "LstViewRepair";
-      this.LstViewRepair.Size = new System.Drawing.Size(1144, 197);
+      this.LstViewRepair.Size = new System.Drawing.Size(1144, 205);
       this.LstViewRepair.TabIndex = 0;
       this.LstViewRepair.UseCompatibleStateImageBehavior = false;
       this.LstViewRepair.View = System.Windows.Forms.View.Details;
@@ -1743,6 +1742,6 @@ namespace UlcWin
     private System.Windows.Forms.ToolStripSeparator toolStripSeparator11;
         private System.Windows.Forms.ColumnHeader isLights;
         private System.Windows.Forms.ToolStripMenuItem logNetToolStripMenuItem;
-    }
+  }
 }
 

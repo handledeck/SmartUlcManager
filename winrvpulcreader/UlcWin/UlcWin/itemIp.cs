@@ -35,5 +35,6 @@ namespace UlcWin
     public double longit { get; set; }
     public double letit { get; set; }
     public bool HasRepeir { get; set; }
+    public string Body { get; set; }
   }
 }

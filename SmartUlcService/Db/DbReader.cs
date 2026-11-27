@@ -5,16 +5,21 @@ using Npgsql;
 using NpgsqlTypes;
 using ServiceStack.DataAnnotations;
 using ServiceStack.OrmLite;
+using ServiceStack.OrmLite.Dapper;
 using ServiceStack.Script;
+using SmartUlcService.Db;
 using SmartUlcService.NLogs;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Data;
+using System.Linq;
 using System.Net;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.Unicode;
+using System.Threading;
 using System.Threading.Tasks;
 using WorkerService1;
 using WorkerService1.Db;
@@ -580,26 +585,41 @@ namespace InterUlc.Db
       }
     }
 
-    public List<DbReqestNotTrue> ReadNotTrueItems(DateTime dt)
+    public List<DbReqestNotTrue> ReadNotTrueItems(string deep_arch)
     {
-      List<DbReqestNotTrue> reqestNotTrues;
-      string s = string.Format("select mc.id, mc.ip_address ,mc.unit_type_id, mn.\"name\" as tag FROM main_ctrlinfo mc left join main_nodes mn on mc.id=mn.id left join main_ctrlcurrent ci on ci.ctrl_id = mc.id and ci.\"current_time\" > '{0}' where  mn.active =1 and ci.body isnull or ci.body = '' order by mc.unit_type_id", dt.ToString("yyyy-MM-dd"));
+      List<DbReqestNotTrue> list;
+      string str = @"
+SELECT mn.id, mi.ip_address, mi.unit_type_id, mn.name as tag 
+FROM main_nodes mn 
+LEFT JOIN LATERAL 
+(
+    SELECT mc.current_time, mc.body 
+    FROM main_ctrlcurrent mc 
+    WHERE mc.ctrl_id = mn.id 
+    ORDER BY mc.current_time DESC 
+    LIMIT 1
+) mc ON true 
+LEFT JOIN main_ctrlinfo mi ON mn.id = mi.id 
+WHERE mn.active = 1 
+  AND mn.node_kind_id = 3 
+  AND (mc.current_time IS NULL 
+       OR mc.current_time < NOW() - (CAST(@deep_arch AS integer) * INTERVAL '1 minute')) 
+ORDER BY mn.name";
+
       try
       {
-        var dbFactory = new ServiceStack.OrmLite.OrmLiteConnectionFactory(
-          __connection, PostgreSqlDialect.Provider);
-        using (var db = dbFactory.Open())
+        using (IDbConnection connection = OrmLiteConnectionFactoryExtensions.Open(
+                   new OrmLiteConnectionFactory(this.__connection, PostgreSqlDialect.Provider)))
         {
-          reqestNotTrues = db.Select<DbReqestNotTrue>(s);
+          list = connection.Select<DbReqestNotTrue>(str, new { deep_arch });
         }
-
       }
-      catch (Exception ex)
+      catch (Exception exception)
       {
-        UlcSrvLog.Logger.Error(ex.Message);
+        UlcSrvLog.Logger.Error(exception.Message);
         return null;
       }
-      return reqestNotTrues;
+      return list;
     }
 
     internal void InsertLogMsg(Node node)
@@ -675,7 +695,7 @@ namespace InterUlc.Db
         //"Select * from main_ctrlevent where event_time=@etime and event_type=@etype and event_level=@elevel and ctrl_id=@ctrlid";
         string sql_ins = "INSERT INTO main_ctrlevent(event_time, event_type, event_level, ctrl_id, event_msg) VALUES";
 
-        int ii = 0;
+        //int ii = 0;
         foreach (var item in lstItems)
         {
           if (item.unit_type_id == 0)
@@ -825,45 +845,45 @@ namespace InterUlc.Db
 
     public List<MeterValue> GetNotTrueMeters()
     {
-      List<MeterInfo> rsMeters;
-      List<MeterValue> rsNotTrue = new List<MeterValue>();
+      List<MeterValue> list = new List<MeterValue>();
       try
       {
-        var dbFactory = new ServiceStack.OrmLite.OrmLiteConnectionFactory(
-          __connection, PostgreSqlDialect.Provider);
-        using (var db = dbFactory.Open())
+        using (IDbConnection connection = OrmLiteConnectionFactoryExtensions.Open(new OrmLiteConnectionFactory(this.__connection, PostgreSqlDialect.Provider)))
         {
-
-          string sql = string.Format("select mi.* from meter_info mi left join meter_value mv on mv.ctrl_id =mi.id and  mv.date_time >'{0}' where mv isnull and mi.active =1 and mi.meter_factory <>''", DateTime.Now.ToString("yyyy-MM-dd"));
-          //string sql = string.Format("select mi.id as ctrl_id,mi.ip,mi.meter_type,mi.meter_factory,mv.date_time,mv.value,mv.is_true " +
-          //                           "from meter_info mi " +
-          //                           "left join meter_value mv on mi.id = mv.ctrl_id and mv.date_time > '{0}' " +
-          //                           "left join main_nodes mn on mn.id = mi.ctrl_id " +
-          //                           "left join main_ctrlinfo mc on mc.id = mi.ctrl_id and mn.active = 1 " +
-          //                           "where mc.rs_stat =1 and mv.value isnull and mc.id notnull", DateTime.Now.ToString("yyyy-MM-dd"));
-
-
-          rsMeters = db.Select<MeterInfo>(sql);
-
-          foreach (var item in rsMeters)
+          string str = @"SELECT mi.* 
+          FROM main_nodes mn
+          JOIN meter_info mi ON mn.id = mi.ctrl_id 
+          LEFT JOIN LATERAL (SELECT value, value_month, date_time 
+            FROM meter_value mv WHERE mv.ctrl_id = mi.id 
+            ORDER BY mv.date_time DESC LIMIT 1) mv ON true
+          WHERE mn.node_kind_id = 3 AND mn.active = 1 AND mi.active = 1 
+            AND mi.meter_factory IS NOT NULL AND mi.meter_factory <> 'Н/Д' 
+            AND mv.date_time >= (CURRENT_DATE - INTERVAL '3 months') 
+            AND mv.date_time <  CURRENT_DATE ORDER BY mn.id DESC;";
+          foreach (MeterInfo info in OrmLiteReadApi.Select<MeterInfo>(connection, str))
           {
-            rsNotTrue.Add(new MeterValue()
+            MeterValue item = new MeterValue
             {
-              ctrl_id = item.id,
-              ip = item.ip,
-              meter_factory = item.meter_factory,
-              meter_type = item.meter_type
-            });
+              ctrl_id = info.id,
+              ip = info.ip,
+              meter_factory = info.meter_factory,
+              meter_type = info.meter_type
+            };
+            list.Add(item);
           }
-
         }
-        return rsNotTrue;
+        return list;
       }
-      catch (Exception ex)
+      catch
       {
         return null;
       }
     }
+
+
+
+
+
 
     public List<RsNotTrue> GetNotTruerRS485()
     {
@@ -1437,7 +1457,173 @@ namespace InterUlc.Db
           }
         }
       }
-
     }
+
+    public List<CtrlNodeDto> GetActiveByUnitType(CancellationToken ct)
+    {
+      List<CtrlNodeDto> list;
+      string str = @"SELECT
+    t.ctrl_id,
+    t.ip_address,
+    t.name,
+    t.current_time,
+    substring(t.body FROM 'IMEI:(\d+)')             AS imei,
+    (-113 + t.signal_raw * 2)                        AS signal,
+    substring(t.body FROM 'CDOUT:(\d+)')::int        AS cdout,
+    substring(t.body FROM 'RAS:(\d+)')::int          AS ras,
+    substring(t.body FROM 'TECHN:(\S+)')             AS techn,
+    substring(t.body FROM 'TRAFC:(\d+)')::bigint     AS trafc,
+    t.active,
+    t.unit_type_id,
+    t.rs_stat
+FROM (
+    SELECT
+        mn.id            AS ctrl_id,
+        mn.name,
+        mc.current_time,
+        mc.body,
+        mn.active,
+        mi.unit_type_id,
+        mi.ip_address,
+        mi.rs_stat,
+        substring(mc.body FROM 'SIGNAL:(\d+)')::int  AS signal_raw
+    FROM main_nodes mn
+    LEFT JOIN main_ctrlinfo mi ON mi.id = mn.id
+    LEFT JOIN LATERAL (
+        SELECT mc.current_time, mc.body
+        FROM main_ctrlcurrent mc
+        WHERE mc.ctrl_id = mn.id
+          AND mc.current_time >= CURRENT_DATE
+          AND mc.current_time <  CURRENT_DATE + INTERVAL '1 day'
+        ORDER BY mc.current_time DESC
+        LIMIT 1
+    ) mc ON true
+    WHERE mn.node_kind_id = 3
+      AND mn.active = 1
+) t
+ORDER BY t.ctrl_id;";
+      try
+      {
+        CommandDefinition definition = new CommandDefinition(str, null, null, null, null, CommandFlags.Buffered, new CancellationToken());
+        using (NpgsqlConnection connection = new NpgsqlConnection(this.__connection))
+        {
+          connection.Open();
+          list = SqlMapper.Query<CtrlNodeDto>(connection, definition).ToList<CtrlNodeDto>();
+        }
+      }
+      catch (Exception exception)
+      {
+        UlcSrvLog.Logger.Info("Ошибка GetActiveByUnitType:{0}", exception.Message);
+        list = null;
+      }
+      return list;
+    }
+
+    public int InsertAsync(UlcSmalllStatistic stat)
+    {
+      using (NpgsqlConnection connection = new NpgsqlConnection(this.__connection))
+      {
+        connection.Open();
+        return (int)OrmLiteWriteApi.Insert<UlcSmalllStatistic>(connection, stat, false, false);
+      }
+    }
+
+    public void WriteStatistic()
+    {
+      DefaultTypeMap.MatchNamesWithUnderscores = true;
+      List<CtrlNodeDto> activeByUnitType = this.GetActiveByUnitType(new CancellationToken());
+      if (activeByUnitType != null)
+      {
+
+        UlcSmalllStatistic stat = new UlcSmalllStatistic();
+        stat.all = activeByUnitType.Count();
+        stat.allulc = activeByUnitType.Count<CtrlNodeDto>(x => x.UnitTypeId == 1 || x.UnitTypeId == 2);
+        stat.allrvp = activeByUnitType.Count<CtrlNodeDto>(x => x.UnitTypeId < 1);
+        stat.neterrorall = activeByUnitType.Count<CtrlNodeDto>(x => x.CurrentTime == null);
+        stat.neterrorrvp = activeByUnitType.Count<CtrlNodeDto>(x => x.CurrentTime == null && x.UnitTypeId < 1);
+        stat.neterrorulc = activeByUnitType.Count<CtrlNodeDto>(x => x.CurrentTime == null && x.UnitTypeId > 0);
+        stat.allerrorgsm = activeByUnitType.Count<CtrlNodeDto>(x => x.Signal < -100);
+        stat.ulcerrorgsm = activeByUnitType.Count<CtrlNodeDto>(x => x.UnitTypeId > 0 && x.Signal < -100);
+        stat.rvperrorgsm = activeByUnitType.Count<CtrlNodeDto>(x => x.UnitTypeId < 1 && x.Signal < -100);
+        stat.all_rs_errorrs = 0;
+        stat.rvp_rs_errorrs = 0;
+        stat.ulc_rs_errorrs = 0;
+        stat.current_time = DateTime.Now;
+        this.InsertAsync(stat);
+      }
+    }
+
+    public void BulkInsertMeter(List<MeterValue> devices)
+    {
+      DefaultTypeMap.MatchNamesWithUnderscores = true;
+      if ((devices != null) && (devices.Count != 0))
+      {
+        using (NpgsqlConnection connection = new NpgsqlConnection(this.__connection))
+        {
+          connection.Open();
+          using (NpgsqlBinaryImporter importer = connection.BeginBinaryImport("COPY meter_value (ctrl_id, \"date_time\", ip,meter_type,meter_factory,value,is_true,value_month) FROM STDIN (FORMAT BINARY)"))
+          {
+            foreach (MeterValue value2 in devices)
+            {
+              if (value2.is_true)
+              {
+                importer.StartRow();
+                importer.Write<int>(value2.ctrl_id, NpgsqlDbType.Integer);
+                importer.Write<DateTime>(DateTime.Now, NpgsqlDbType.Timestamp);
+                importer.Write<string>(value2.ip, NpgsqlDbType.Text);
+                importer.Write<string>(value2.meter_type, NpgsqlDbType.Text);
+                importer.Write<string>(value2.meter_factory, NpgsqlDbType.Text);
+                importer.Write<double>(value2.value, NpgsqlDbType.Double);
+                importer.Write<bool>(value2.is_true, NpgsqlDbType.Boolean);
+                importer.Write<double>(value2.value_month, NpgsqlDbType.Double);
+              }
+            }
+            importer.Complete();
+          }
+        }
+      }
+    }
+
+
+
+
+
+
+    public void BulkInsert(List<DbReqestNotTrue> devices)
+    {
+      if ((devices != null) && (devices.Count != 0))
+      {
+        try
+        {
+          using (NpgsqlConnection connection = new NpgsqlConnection(this.__connection))
+          {
+            connection.Open();
+            using (NpgsqlBinaryImporter importer = connection.BeginBinaryImport("COPY main_ctrlcurrent (ctrl_id, \"current_time\", body) FROM STDIN (FORMAT BINARY)"))
+            {
+              foreach (DbReqestNotTrue @true in devices)
+              {
+                if (@true.message != null)
+                {
+                  importer.StartRow();
+                  importer.Write<int>(@true.id, NpgsqlDbType.Integer);
+                  importer.Write<DateTime>(DateTime.Now, NpgsqlDbType.Timestamp);
+                  importer.Write<string>(@true.message, NpgsqlDbType.Text);
+                }
+              }
+              importer.Complete();
+            }
+          }
+        }
+        catch
+        {
+        }
+      }
+    }
+
+
+
+
+
+
   }
 }

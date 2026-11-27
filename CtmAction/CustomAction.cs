@@ -1,13 +1,14 @@
-using Db;
 using DB;
 using InterUlc.Db;
 using Microsoft.Deployment.WindowsInstaller;
-using ServiceStack.OrmLite;
+using Npgsql;
+using ServiceStack.OrmLite.Dapper;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -33,132 +34,126 @@ namespace CtmAction
 
   public class CustomActions
   {
-    const string __role_read_only = "CREATE ROLE ulc_read WITH NOSUPERUSER NOCREATEDB NOCREATEROLE " +
-                "NOINHERIT NOLOGIN NOREPLICATION NOBYPASSRLS CONNECTION LIMIT -1;";
-    const string __role_read_write = "CREATE ROLE ulc_read_write WITH NOSUPERUSER NOCREATEDB NOCREATEROLE " +
-                "NOINHERIT NOLOGIN NOREPLICATION NOBYPASSRLS CONNECTION LIMIT -1;";
-
-    //const string __read_only = "GRANT SELECT ON ALL TABLES IN SCHEMA public TO ulc_read;" +
-    //" GRANT UPDATE, INSERT ON TABLE public.main_logs TO ulc_read;";
-
-    const string __read_only = "GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public TO ulc_read;" +
-    " GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO ulc_read";
-    const string __read_write = "GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public TO ulc_read_write;" +
-      " GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO ulc_read_write";
-
-    // Имя ini-файла рядом с приложением
+    const string DB_NAME = "ctrl_mon_dev";
+    const string SCHEMA_FILE = "schema_dump.sql";
+    //const string UPDATE_FILE = "update.sql";
     const string INI_FILE_NAME = "UlcSrvSettings.ini";
 
-    static int result = 0;
+    // ---------------------------------------------------------------------
+    //  Роли и гранты
+    // ---------------------------------------------------------------------
+    const string __role_read_only =
+      "CREATE ROLE ulc_read WITH NOSUPERUSER NOCREATEDB NOCREATEROLE " +
+      "NOINHERIT NOLOGIN NOREPLICATION NOBYPASSRLS CONNECTION LIMIT -1;";
+
+    const string __role_read_write =
+      "CREATE ROLE ulc_read_write WITH NOSUPERUSER NOCREATEDB NOCREATEROLE " +
+      "NOINHERIT NOLOGIN NOREPLICATION NOBYPASSRLS CONNECTION LIMIT -1;";
+
+    const string __read_only =
+      "GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public TO ulc_read;" +
+      " GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO ulc_read";
+
+    const string __read_write =
+      "GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public TO ulc_read_write;" +
+      " GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO ulc_read_write";
+
     public static PSql __pSql = new PSql();
 
-    //public static object MessageBox { get; private set; }
+    //[DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    //static extern long WritePrivateProfileString(
+    //    string section, string key, string value, string filePath);
 
-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
-    static extern long WritePrivateProfileString(
-        string section, string key, string value, string filePath);
+    // =====================================================================
+    //  INI
+    // =====================================================================
+    //static void WriteOrUpdateIniFile(string appDir, PSql pSql)
+    //{
+    //  if (string.IsNullOrWhiteSpace(appDir))
+    //    throw new Exception("Не задана папка установки (APPDIR)");
 
-    /// <summary>
-    /// Создаёт или обновляет UlcSrvSettings.ini в папке установки.
-    /// Если файла нет — создаёт с дефолтными секциями.
-    /// Если файл есть — перезаписывает только ip/port/user/password,
-    /// остальные секции (например [Schedule]) сохраняются.
-    /// </summary>
-    static void WriteOrUpdateIniFile(string appDir, PSql pSql)
-    {
-      if (string.IsNullOrWhiteSpace(appDir))
-        throw new Exception("Не задана папка установки (APPDIR)");
+    //  string iniPath = Path.Combine(appDir, INI_FILE_NAME);
+    //  string dir = Path.GetDirectoryName(iniPath);
 
-      string iniPath = Path.Combine(appDir, INI_FILE_NAME);
+    //  // 1. Каталог должен существовать — иначе File.WriteAllText упадёт
+    //  if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+    //    Directory.CreateDirectory(dir);
 
-      // Если файла нет — создаём с полным содержимым (включая [Schedule] по умолчанию)
-      if (!File.Exists(iniPath))
-      {
-        var sb = new StringBuilder();
-        sb.AppendLine(";Section Ip address and port  for connection DB");
-        sb.AppendLine("[DB]");
-        sb.AppendLine("ip = " + pSql.db_address);
-        sb.AppendLine("port = " + pSql.db_port);
-        sb.AppendLine();
-        sb.AppendLine(";Section for user and password for connection DB");
-        sb.AppendLine("[DBUser]");
-        sb.AppendLine("user = " + pSql.db_user);
-        sb.AppendLine("password = " + pSql.db_pwd);
-        sb.AppendLine();
-        sb.AppendLine(";Section for schedule");
-        sb.AppendLine("[Schedule]");
-        sb.AppendLine("schedule = 0 1-59/5 * * * ?");
+    //  // 2. Если файла нет (например, действие выполнилось раньше InstallFiles),
+    //  //    создаём шаблон. Если файл уже поставлен MSI — не трогаем.
+    //  if (!File.Exists(iniPath))
+    //  {
+    //    var sb = new StringBuilder();
+    //    sb.AppendLine(";Section Ip address and port  for connection DB");
+    //    sb.AppendLine("[DB]");
+    //    sb.AppendLine("ip = " + pSql.db_address);
+    //    sb.AppendLine("port = " + pSql.db_port);
+    //    sb.AppendLine();
+    //    sb.AppendLine(";Section for user and password for connection DB");
+    //    sb.AppendLine("[DBUser]");
+    //    sb.AppendLine("user = " + pSql.db_user);
+    //    sb.AppendLine("password = " + pSql.db_pwd);
+    //    sb.AppendLine();
+    //    sb.AppendLine(";Section for schedule");
+    //    sb.AppendLine("[Schedule]");
+    //    sb.AppendLine("schedule = 0 1-59/5 * * * ?");
 
-        // ini должен быть в ANSI/UTF-8 без BOM — WriteAllText с Encoding.Default
-        File.WriteAllText(iniPath, sb.ToString(), Encoding.Default);
-      }
+    //    File.WriteAllText(iniPath, sb.ToString(), Encoding.Default);
+    //  }
 
-      // В любом случае (файл был или только что создан) — обновляем значения
-      WritePrivateProfileString("DB", "ip", pSql.db_address, iniPath);
-      WritePrivateProfileString("DB", "port", pSql.db_port.ToString(), iniPath);
-      WritePrivateProfileString("DBUser", "user", pSql.db_user, iniPath);
-      WritePrivateProfileString("DBUser", "password", pSql.db_pwd, iniPath);
-    }
+    //  // 3. Обновляем ключи (идемпотентно)
+    //  WritePrivateProfileString("DB", "ip", pSql.db_address, iniPath);
+    //  WritePrivateProfileString("DB", "port", pSql.db_port.ToString(), iniPath);
+    //  WritePrivateProfileString("DBUser", "user", pSql.db_user, iniPath);
+    //  WritePrivateProfileString("DBUser", "password", pSql.db_pwd, iniPath);
+    //}
 
+    // =====================================================================
+    //  MSI entry point
+    // =====================================================================
     [CustomAction]
     public static ActionResult ActionInstallDB(Session session)
     {
       var path = session["APPDIR"];
-      //System.Diagnostics.Debugger.Launch();
-      //var path = session["APPDIR"];
+      //Debugger.Launch();
       try
       {
-        //System.Diagnostics.Debugger.Launch();
-
         session.Log("Begin CustomAction1");
         __pSql = new PSql();
         int port = 0;
         if (!int.TryParse(session["DB_PORT"], out port))
-        {
           throw new Exception("Неправильный номер порта");
-        }
+
         __pSql.db_address = session["DB_ADDRESS"];
         __pSql.db_user = session["DB_USER"];
         __pSql.db_port = port;
         __pSql.db_pwd = session["DB_PWD"];
-        //System.Windows.Forms.MessageBox.Show(session["DB_TEST"]);
 
         Exception exp = null;
         if (!string.IsNullOrEmpty(session["DB_TEST"]))
         {
           if (session["DB_TEST"] == "1")
           {
-            // ---- ТОЛЬКО ТЕСТ. INI-файл не трогаем ----
-            if (CheckDb(out exp) == 1)
-            {
-              throw exp;
-            }
-            else
-            {
-              System.Windows.Forms.MessageBox.Show("Соединение с БД успешно", "Информация", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
+            if (CheckDb(out exp) == 1) throw exp;
+            MessageBox.Show("Соединение с БД успешно", "Информация",
+              MessageBoxButtons.OK, MessageBoxIcon.Information);
           }
           else if (session["DB_TEST"] == "0")
           {
-            // ---- УСТАНОВКА. Создаём БД и пишем/обновляем INI ----
-            if (CreateDb(out exp) == 1)
-            {
-              throw exp;
-            }
-            else
-            {
-              System.Windows.Forms.MessageBox.Show("БД успешно создана", "Информация", MessageBoxButtons.OK, MessageBoxIcon.Information);
-              session["DB_RESULT"] = "1";
+            if (CreateDb(session, out exp) == 1) throw exp;
 
-              // >>> запись/обновление ini только при установке
-              WriteOrUpdateIniFile(path, __pSql);
-            }
+            MessageBox.Show("БД успешно создана", "Информация",
+              MessageBoxButtons.OK, MessageBoxIcon.Information);
+            session["DB_RESULT"] = "1";
+
+            //WriteOrUpdateIniFile(path, __pSql);
           }
         }
       }
       catch (Exception exp)
       {
-        System.Windows.Forms.MessageBox.Show(exp.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        MessageBox.Show(exp.Message, "Ошибка",
+          MessageBoxButtons.OK, MessageBoxIcon.Error);
         session["DB_RESULT"] = "0";
         return ActionResult.Failure;
       }
@@ -172,148 +167,316 @@ namespace CtmAction
       return TryConnectDb(out e);
     }
 
-    static int CreateDb(out Exception e)
+    static int CreateDb(Session session, out Exception e)
     {
       e = null;
-      return TryCreateDb(out e);
+      return TryCreateDb(session, out e);
+    }
+
+    // =====================================================================
+    //  Connection
+    // =====================================================================
+    static string BuildConnString(string database)
+    {
+      var csb = new NpgsqlConnectionStringBuilder
+      {
+        Host = __pSql.db_address,
+        Port = __pSql.db_port,
+        Username = __pSql.db_user,
+        Password = __pSql.db_pwd,
+        Database = database,
+        Timeout = 15
+      };
+      return csb.ConnectionString;
     }
 
     static int TryConnectDb(out Exception exception)
     {
-
       exception = null;
-      string connection = string.Format("Host={0};Port={1};Username={2};Password={3};Database=''",
-       __pSql.db_address, __pSql.db_port, __pSql.db_user, __pSql.db_pwd);
-      var dbFactory = new ServiceStack.OrmLite.OrmLiteConnectionFactory(
-    connection, PostgreSqlDialect.Provider);
       try
       {
-        using (var db = dbFactory.Open())
+        using (var conn = new NpgsqlConnection(BuildConnString("postgres")))
         {
-          Console.WriteLine("Connection OK");
+          conn.Open();
+          conn.ExecuteScalar<int>("SELECT 1");
           return 0;
         }
       }
       catch (Exception exp)
       {
         exception = exp;
-        // Console.WriteLine("Connection ERROR");
         return 1;
       }
     }
 
-    public static int TryCreateDb(out Exception exception)
+    // =====================================================================
+    //  Create / upgrade — MSI-версия (тонкая обёртка)
+    // =====================================================================
+    public static int TryCreateDb(Session session, out Exception exception)
+    {
+      return TryCreateDb(session["APPDIR"], out exception);
+    }
+
+    // =====================================================================
+    //  Create / upgrade — основная (консоль / отладка / INI)
+    // =====================================================================
+    public static int TryCreateDb(string appDir, out Exception exception)
     {
       exception = null;
-      string connection = string.Format("Host={0};Port={1};Username={2};Password={3};Database=''",
-      __pSql.db_address, __pSql.db_port, __pSql.db_user, __pSql.db_pwd);
-      //string connection = string.Format("Host={0};Port={1};Username={2};Password={3};Database=''",
-      //"localhost", 5432, "postgres", "root");
-      var dbFactory = new ServiceStack.OrmLite.OrmLiteConnectionFactory(
-    connection, PostgreSqlDialect.Provider);
       try
       {
-        using (var db = dbFactory.Open())
+        // ---- 1. Создать БД, если её нет ----
+        bool dbExists;
+        using (var master = new NpgsqlConnection(BuildConnString("postgres")))
         {
-          if (!db.Select<string>("SELECT datname FROM pg_database;").Contains("ctrl_mon_dev"))
-          {
-            int bCreate = db.ExecuteSql("create database ctrl_mon_dev");
-          }
-          db.ChangeDatabase("ctrl_mon_dev");
-          db.CreateTableIfNotExists(typeof(MainNodes));
-          db.CreateTableIfNotExists(typeof(MainInfo));
-          db.CreateTableIfNotExists(typeof(MainCurrent));
-          db.CreateTableIfNotExists(typeof(MainData));
-          db.CreateTableIfNotExists(typeof(MainEvents));
-          db.CreateTableIfNotExists(typeof(MainLogs));
-          db.CreateTableIfNotExists(typeof(MainStat));
-          db.CreateTableIfNotExists(typeof(MeterValue));
-          db.CreateTableIfNotExists(typeof(MeterInfo));
-          //bool tbl = db.CreateTableIfNotExists(typeof(MainUnitTypes));
+          master.Open();
+          dbExists = master.ExecuteScalar<bool>(
+            "SELECT EXISTS(SELECT 1 FROM pg_database WHERE datname = @n)",
+            new { n = DB_NAME });
 
-          //if (tbl)
-          //{
-          //  List<MainUnitTypes> lstDev = new List<MainUnitTypes>();
-          //  lstDev.Add(new MainUnitTypes() { Id = 1, Name = "ULC 2" });
-          //  lstDev.Add(new MainUnitTypes() { Id = 0, Name = "РВП-18" });
-          //  db.Insert<MainUnitTypes>(lstDev.ToArray());
-          //}
-          db.CreateTableIfNotExists(typeof(MainUser));
-          //db.CreateTableIfNotExists(typeof(MainArmSoft));
-          MainUser mainUser = new MainUser()
-          {
-            usr = "postgres",//__pSql.db_user,// this.txtDbSprUser.Text,
-            level = -1,
-            comment = "общая запись",
-            items = "",
-            pwd = ""
-          };
-          string spu = DBAuthUtils.Encrypt(mainUser.level.ToString(), mainUser.usr);
-          mainUser.pwd = spu;
-          List<MainUser> lst = db.Select<MainUser>(x => x.usr == __pSql.db_user);// this.txtDbSprUser.Text); ; ;//);
-          if (lst.Count == 0)
-            db.Insert<MainUser>(mainUser);
-          if (!CheckForRole("ulc_read", EnumRole.READ, db))
-          {
-            return 0;
-          }
-          if (!CheckForRole("ulc_read_write", EnumRole.READ_WRITE, db))
-          {
-            return 0;
-          }
-          Console.WriteLine("Create DB is OK");
-          return 1;
+          if (!dbExists)
+            master.Execute("CREATE DATABASE \"" + DB_NAME + "\"");
         }
+
+        // ---- 2. Схема (новая БД) или дельты (существующая) ----
+        using (var db = new NpgsqlConnection(BuildConnString(DB_NAME)))
+        {
+          db.Open();
+          using (var tx = db.BeginTransaction())
+          {
+            if (!dbExists)
+            {
+              string dump = LoadScriptFrom(appDir, SCHEMA_FILE);
+              if (string.IsNullOrWhiteSpace(dump))
+                throw new Exception("Не найден файл " + SCHEMA_FILE);
+              db.Execute(dump, transaction: tx);
+              tx.Commit();
+            }
+            //else
+            //{
+            //  string upd = LoadScriptFrom(appDir, UPDATE_FILE);
+            //  if (!string.IsNullOrWhiteSpace(upd))
+            //    db.Execute(upd, transaction: tx);
+            //}
+            
+          }
+
+          EnsureDefaultUser(db);
+          CheckForRole("ulc_read", EnumRole.READ, db);
+          CheckForRole("ulc_read_write", EnumRole.READ_WRITE, db);
+        }
+
+        EnsureUpdateFileExists(appDir);
+        return 0;
       }
       catch (Exception ec)
       {
-        //byte[] bb = System.Text.ASCIIEncoding.UTF8.GetBytes(ec.Message);
-        //string msg = System.Text.ASCIIEncoding.Default.GetString(bb);
         exception = ec;
-        //Console.WriteLine("Connection ERROR:{0}", msg);
         return 1;
       }
     }
 
-    static bool CheckForRole(string name, EnumRole role, IDbConnection dbConnection)
+    static void EnsureDefaultUser(NpgsqlConnection db)
     {
-      bool result = false;
-      using (var cmd = dbConnection.CreateCommand())
+      var mainUser = new MainUser
       {
-        cmd.CommandText = string.Format("SELECT *FROM pg_catalog.pg_roles where rolname = '{0}'", name);
-        object xxx = cmd.ExecuteScalar();
-        if (xxx == null)
-        {
-          StringBuilder sqlBndr = new StringBuilder();
-          if (role == EnumRole.READ)
-          {
-            sqlBndr.Append(__role_read_only);
-            sqlBndr.Append(__read_only);
-          }
-          else if (role == EnumRole.READ_WRITE)
-          {
-            sqlBndr.Append(__role_read_write);
-            sqlBndr.Append(__read_write);
-          }
-          cmd.CommandText = sqlBndr.ToString();
-          cmd.ExecuteNonQuery();
-          result = true;
-        }
+        usr = "postgres",
+        level = -1,
+        comment = "общая запись",
+        items = ""
+      };
+      mainUser.pwd = DBAuthUtils.Encrypt(mainUser.level.ToString(), mainUser.usr);
+
+      int cnt = db.ExecuteScalar<int>(
+        "SELECT count(*) FROM main_user WHERE usr = @u",
+        new { u = __pSql.db_user });
+
+      if (cnt == 0)
+      {
+        db.Execute(
+          "INSERT INTO main_user(usr, pwd, items, comment, level) " +
+          "VALUES(@usr, @pwd, @items, @comment, @level)", mainUser);
       }
-      return result;
     }
 
+    static bool CheckForRole(string name, EnumRole role, NpgsqlConnection db)
+    {
+      bool exists = db.ExecuteScalar<bool>(
+        "SELECT EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = @n)",
+        new { n = name });
 
+      if (!exists)
+        db.Execute(role == EnumRole.READ ? __role_read_only : __role_read_write);
+
+      // GRANT — всегда (идемпотентно, догоняет новые таблицы)
+      db.Execute(role == EnumRole.READ ? __read_only : __read_write);
+
+      return !exists;
+    }
+
+    // =====================================================================
+    //  Scripts
+    // =====================================================================
+    static string LoadScriptFrom(string appDir, string name)
+    {
+      var asm = Assembly.GetExecutingAssembly();
+
+      // Точное совпадение по последнему сегменту имени: ".name"
+      string resName = asm.GetManifestResourceNames()
+        .FirstOrDefault(n => n.EndsWith("." + name, StringComparison.OrdinalIgnoreCase));
+
+      string text = null;
+      if (resName != null)
+      {
+        using (var s = asm.GetManifestResourceStream(resName))
+        using (var r = new StreamReader(s))
+          text = r.ReadToEnd();
+      }
+      else
+      {
+        string path = Path.Combine(appDir ?? ".", name);
+        if (File.Exists(path))
+          text = File.ReadAllText(path);
+      }
+
+      return CleanupSql(text ?? string.Empty);
+    }
+
+    /// <summary>
+    /// Убирает psql-метакоманды и то, что Npgsql не понимает
+    /// или что конфликтует с автоматически созданными объектами.
+    /// </summary>
+    static string CleanupSql(string sql)
+    {
+      if (string.IsNullOrEmpty(sql)) return string.Empty;
+      var lines = sql.Replace("\r\n", "\n").Split('\n');
+      var sb = new StringBuilder();
+      foreach (var line in lines)
+      {
+        string t = line.TrimStart();
+
+        if (t.StartsWith("\\restrict")) continue;
+        if (t.StartsWith("\\unrestrict")) continue;
+        if (t.StartsWith("SELECT pg_catalog.set_config")) continue;
+        if (t.StartsWith("SET transaction_timeout")) continue;
+
+        // public создаётся автоматически вместе с БД
+        if (t.Equals("CREATE SCHEMA public;", StringComparison.OrdinalIgnoreCase)) continue;
+        if (t.StartsWith("COMMENT ON SCHEMA public")) continue;
+
+        sb.AppendLine(line);
+      }
+      return sb.ToString();
+    }
+
+    // =====================================================================
+    //  update.sql — создаём с инструкцией
+    // =====================================================================
+    const string UPDATE_TEMPLATE =
+@"-- ============================================================================
+--  update.sql — ДЕЛЬТЫ СХЕМЫ БД
+-- ============================================================================
+--
+--  НАЗНАЧЕНИЕ
+--  ----------
+--  Применяется установщиком ТОЛЬКО когда БД ctrl_mon_dev уже существует
+--  (обновление), а не при первой установке.
+--
+--  Для ЧИСТОЙ установки используется schema_dump.sql (полный дамп).
+--  Этот файл — только РАЗНИЦА между старой и новой схемой.
+--
+--  ПРАВИЛА
+--  -------
+--  1. Все команды должны быть ИДЕМПОТЕНТНЫМИ. Пример:
+--         ALTER TABLE ... ADD COLUMN IF NOT EXISTS ...
+--         CREATE INDEX IF NOT EXISTS ...
+--         CREATE OR REPLACE FUNCTION ...
+--         DROP TRIGGER IF EXISTS ...; CREATE TRIGGER ...
+--         DO $$ BEGIN IF NOT EXISTS (...) THEN ... END IF; END $$;
+--
+--  2. Файл выполняется ПРИ КАЖДОЙ установке поверх существующей БД.
+--     Поэтому команды должны быть безопасны при повторе.
+--
+--  3. Пустой файл (или только комментарии) = изменений нет.
+--
+--  4. После изменения схемы:
+--       - пересоздай schema_dump.sql (полный дамп новой схемы);
+--       - допиши сюда идемпотентную команду для изменения.
+--
+-- ============================================================================
+
+-- ↓↓↓↓  ДЕЛЬТЫ НИЖЕ. ПУСТО = ИЗМЕНЕНИЙ НЕТ.  ↓↓↓↓
+";
+
+    static void EnsureUpdateFileExists(string appDir)
+    {
+      //if (string.IsNullOrWhiteSpace(appDir)) return;
+      //string path = Path.Combine(appDir, UPDATE_FILE);
+      //if (!File.Exists(path))
+      //  File.WriteAllText(path, UPDATE_TEMPLATE, Encoding.UTF8);
+    }
+
+    // =====================================================================
+    //  Отладка в консоли (без аргументов)
+    // =====================================================================
     static void Main()
     {
-      __pSql = new PSql();
-      __pSql.db_address = "localhost";
-      __pSql.db_user = "postgres";
-      __pSql.db_port = 5432;
-      __pSql.db_pwd = "pgp@ssdb";
+      __pSql = new PSql
+      {
+        db_address = "localhost",
+        db_user = "postgres",
+        db_port = 5432,
+        db_pwd = "pgp@ssdb"
+      };
+
+      string appDir = AppDomain.CurrentDomain.BaseDirectory;
+
+      Console.WriteLine("Host = {0}", __pSql.db_address);
+      Console.WriteLine("Port = {0}", __pSql.db_port);
+      Console.WriteLine("User = {0}", __pSql.db_user);
+      Console.WriteLine("DB   = {0}", DB_NAME);
+      Console.WriteLine("Dir  = {0}", appDir);
+      Console.WriteLine();
+
       Exception exp = null;
-      TryConnectDb(out exp);
-      CreateDb(out exp);
+
+      Console.WriteLine("=== Проверка соединения ===");
+      if (TryConnectDb(out exp) == 0)
+      {
+        Console.WriteLine("OK: соединение установлено");
+      }
+      else
+      {
+        Console.WriteLine("ОШИБКА: " + exp?.Message);
+        Console.WriteLine(exp);
+        Pause();
+        return;
+      }
+
+      Console.WriteLine();
+      Console.WriteLine("=== Создание/обновление БД ===");
+      if (TryCreateDb(appDir, out exp) == 1)
+      {
+        Console.WriteLine("OK: БД создана/обновлена");
+      }
+      else
+      {
+        Console.WriteLine("ОШИБКА: " + exp?.Message);
+        Console.WriteLine(exp);
+        Pause();
+        return;
+      }
+
+      Console.WriteLine();
+      Console.WriteLine("Готово.");
+      Pause();
+    }
+
+    static void Pause()
+    {
+      Console.WriteLine();
+      Console.WriteLine("Нажмите Enter...");
+      Console.ReadLine();
     }
   }
 }

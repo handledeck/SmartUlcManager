@@ -174,23 +174,19 @@ namespace InterUlc.Logs
 
     public static DateTime? rtc_calendar_time_to_register_value(uint register_value)
     {
-      try
-      {
-        //UInt32 register_value = Convert.ToUInt32(dt);
-        int year = (int)((register_value & (0x3Ful << 26)) >> 26) + 2000;
-        int mo = (int)((register_value & (0xFul << 22)) >> 22);
-        int day = (int)((register_value & (0x1Ful << 17)) >> 17);
-        int ho = (int)((register_value & (0x1Ful << 12)) >> 12);
-        int mi = (int)((register_value & (0x3Ful << 6)) >> 6);
-        int sec = (int)(register_value & 0x3Ful);
-        return new DateTime(year, mo, day, ho, mi, sec);
-      }
-      catch (Exception)
-      {
-        return null;
-      }
+      int year = (int)((register_value & (0x3Ful << 26)) >> 26) + 2000;
+      int mo = (int)((register_value & (0xFul << 22)) >> 22);
+      int day = (int)((register_value & (0x1Ful << 17)) >> 17);
+      int ho = (int)((register_value & (0x1Ful << 12)) >> 12);
+      int mi = (int)((register_value & (0x3Ful << 6)) >> 6);
+      int sec = (int)(register_value & 0x3Ful);
 
+      // Валидация ДО конструктора — исключения не будет
+      if (mo < 1 || mo > 12) return null;
+      if (day < 1 || day > DateTime.DaysInMonth(year, mo)) return null;
+      if (ho > 23 || mi > 59 || sec > 59) return null;
 
+      return new DateTime(year, mo, day, ho, mi, sec);
     }
 
     public static uint rtc_calendar_time_to_register_value(DateTime dateTime)

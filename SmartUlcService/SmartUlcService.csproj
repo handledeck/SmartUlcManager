@@ -132,6 +132,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="CurCfg\СfgCurrent.cs" />
+    <Compile Include="Db\CtrlNodeDto.cs" />
     <Compile Include="Db\DbInfoObject.cs" />
     <Compile Include="Db\DbLogs.cs" />
     <Compile Include="Db\DbReader.cs" />

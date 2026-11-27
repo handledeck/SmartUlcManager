@@ -86,6 +86,9 @@
     <Compile Include="DB\UserModel.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Content Include="CustomAction.config" />
+    <EmbeddedResource Include="schema_dump.sql">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
@@ -98,6 +101,7 @@
   </Target>
   <PropertyGroup>
     <PostBuildEvent>del /S/Q *.xml *.pdb
-xcopy ".\CtmAction*" "..\..\..\Msi\service\soft\" /I /Y /Q /F</PostBuildEvent>
+xcopy ".\CtmAction*" "..\..\..\Msi\service\soft\" /I /Y /Q /F
+xcopy ".\schema_dump.sql" "..\..\..\Msi\service\soft\" /I /Y /Q /F</PostBuildEvent>
   </PropertyGroup>
 </Project>

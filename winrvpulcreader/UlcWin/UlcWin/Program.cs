@@ -44,6 +44,7 @@ WHERE main_nodes.id=main_ctrlinfo.id and main_ctrlinfo.unit_type_id =0 and main_
     [STAThread]
     static void Main()
     {
+      Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;
       Application.EnableVisualStyles();
       Application.SetCompatibleTextRenderingDefault(false);
       Application.Run(new LoadForm());

@@ -42,36 +42,36 @@
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiCompsComponent">
     <ROW Component="APPDIR" ComponentId="{D04D721A-2045-401C-8AA0-53BBEC43394A}" Directory_="APPDIR" Attributes="0"/>
-    <ROW Component="CtmAction.CA.dll" ComponentId="{3D944EBA-162B-47B0-8432-774FE4CBD015}" Directory_="APPDIR" Attributes="0" KeyPath="CtmAction.CA.dll"/>
-    <ROW Component="CtmAction.dll" ComponentId="{4D6A87F0-96F7-4B6C-85BA-04FD87D5BAE8}" Directory_="APPDIR" Attributes="0" KeyPath="CtmAction.dll"/>
-    <ROW Component="INIFileParser.dll" ComponentId="{29224F8F-FE39-466A-8A8C-755925E74F25}" Directory_="APPDIR" Attributes="0" KeyPath="INIFileParser.dll"/>
-    <ROW Component="Microsoft.Bcl.AsyncInterfaces.dll" ComponentId="{E0C5C951-149D-41B2-88FB-65389C7597C2}" Directory_="APPDIR" Attributes="0" KeyPath="Microsoft.Bcl.AsyncInterfaces.dll"/>
-    <ROW Component="Microsoft.Bcl.HashCode.dll" ComponentId="{285F6F21-E115-49BA-8A79-DDC9FCAEE9D2}" Directory_="APPDIR" Attributes="0" KeyPath="Microsoft.Bcl.HashCode.dll"/>
-    <ROW Component="Microsoft.Extensions.DependencyInjection.Abstractions.dll" ComponentId="{373CBA83-CBA6-4472-A8BF-B8B032A44928}" Directory_="APPDIR" Attributes="0" KeyPath="Microsoft.Extensions.DependencyInjection.Abstractions.dll"/>
-    <ROW Component="Microsoft.Extensions.Logging.Abstractions.dll" ComponentId="{DD4852C9-6DA0-4697-90FC-D7C9D09036BF}" Directory_="APPDIR" Attributes="0" KeyPath="Microsoft.Extensions.Logging.Abstractions.dll"/>
-    <ROW Component="NLog.dll" ComponentId="{F5D75493-51B7-4EF4-8D07-A51FCBC72718}" Directory_="APPDIR" Attributes="0" KeyPath="NLog.dll"/>
-    <ROW Component="Npgsql.dll" ComponentId="{34DAD5CD-AE56-404F-A82E-369F6936F7A0}" Directory_="APPDIR" Attributes="0" KeyPath="Npgsql.dll"/>
+    <ROW Component="CtmAction.CA.dll" ComponentId="{641B4217-B01B-4D21-B0CF-D3083E630A7A}" Directory_="APPDIR" Attributes="0" KeyPath="CtmAction.CA.dll"/>
+    <ROW Component="CtmAction.dll" ComponentId="{80005292-695B-45C4-8A2E-1E7AB11EEBA7}" Directory_="APPDIR" Attributes="0" KeyPath="CtmAction.dll"/>
+    <ROW Component="INIFileParser.dll" ComponentId="{6ED41E31-E9B0-461D-887E-142C43F5FE2E}" Directory_="APPDIR" Attributes="0" KeyPath="INIFileParser.dll"/>
+    <ROW Component="Microsoft.Bcl.AsyncInterfaces.dll" ComponentId="{3837572A-7006-4295-944A-ACFC72869708}" Directory_="APPDIR" Attributes="0" KeyPath="Microsoft.Bcl.AsyncInterfaces.dll"/>
+    <ROW Component="Microsoft.Bcl.HashCode.dll" ComponentId="{3ADCA3CE-FFAF-4816-98D7-B98EE7A98CA4}" Directory_="APPDIR" Attributes="0" KeyPath="Microsoft.Bcl.HashCode.dll"/>
+    <ROW Component="Microsoft.Extensions.DependencyInjection.Abstractions.dll" ComponentId="{444547EA-DB67-4583-BC55-063A27E7D693}" Directory_="APPDIR" Attributes="0" KeyPath="Microsoft.Extensions.DependencyInjection.Abstractions.dll"/>
+    <ROW Component="Microsoft.Extensions.Logging.Abstractions.dll" ComponentId="{BB375A51-662B-4998-909C-2C4C53DAB0FE}" Directory_="APPDIR" Attributes="0" KeyPath="Microsoft.Extensions.Logging.Abstractions.dll"/>
+    <ROW Component="NLog.dll" ComponentId="{B8D727A3-F64E-4FF8-8CF5-6C4E40466170}" Directory_="APPDIR" Attributes="0" KeyPath="NLog.dll"/>
+    <ROW Component="Npgsql.dll" ComponentId="{A12BBAB9-80CC-4E53-A4C5-D0065D205F88}" Directory_="APPDIR" Attributes="0" KeyPath="Npgsql.dll"/>
     <ROW Component="ProductInformation" ComponentId="{960A17A4-3584-46D7-B23A-4744449B01C6}" Directory_="APPDIR" Attributes="4" KeyPath="Version"/>
-    <ROW Component="Quartz.dll" ComponentId="{97626D86-D41E-4C39-BC8C-997D3A75FE3E}" Directory_="APPDIR" Attributes="0" KeyPath="Quartz.dll"/>
-    <ROW Component="ServiceStack.Common.dll" ComponentId="{881D6DEE-14B9-471C-9CA5-277B965FEC36}" Directory_="APPDIR" Attributes="0" KeyPath="ServiceStack.Common.dll"/>
-    <ROW Component="ServiceStack.Interfaces.dll" ComponentId="{AAB7B45D-5BDA-4030-AE3A-9BF051D611A7}" Directory_="APPDIR" Attributes="0" KeyPath="ServiceStack.Interfaces.dll"/>
-    <ROW Component="ServiceStack.OrmLite.PostgreSQL.dll" ComponentId="{F87B3ADF-EC38-40D6-A409-69CA68A47EE4}" Directory_="APPDIR" Attributes="0" KeyPath="ServiceStack.OrmLite.PostgreSQL.dll"/>
-    <ROW Component="ServiceStack.OrmLite.dll" ComponentId="{0EDE87CE-5DD6-49B5-9EE7-B1AE2B283A5C}" Directory_="APPDIR" Attributes="0" KeyPath="ServiceStack.OrmLite.dll"/>
-    <ROW Component="ServiceStack.Text.dll" ComponentId="{389CF39A-BA02-4B5C-959B-5EC003C3AB19}" Directory_="APPDIR" Attributes="0" KeyPath="ServiceStack.Text.dll"/>
-    <ROW Component="SmartUlcService.exe" ComponentId="{DAB0CE55-8D07-4A4A-9EC8-A67D3CCFBEA5}" Directory_="APPDIR" Attributes="0" KeyPath="SmartUlcService.exe"/>
-    <ROW Component="System.Buffers.dll" ComponentId="{DD7A8D4D-CBEA-49A6-9518-517EBB32531F}" Directory_="APPDIR" Attributes="0" KeyPath="System.Buffers.dll"/>
-    <ROW Component="System.Collections.Immutable.dll" ComponentId="{FAD02344-7EE5-4943-80A3-CCDBAF90FDC2}" Directory_="APPDIR" Attributes="0" KeyPath="System.Collections.Immutable.dll"/>
-    <ROW Component="System.Diagnostics.DiagnosticSource.dll" ComponentId="{0E7DB943-FAB9-4F82-AB3A-12ED66C89520}" Directory_="APPDIR" Attributes="0" KeyPath="System.Diagnostics.DiagnosticSource.dll"/>
-    <ROW Component="System.IO.Pipelines.dll" ComponentId="{0CB37DA5-5A26-4978-8633-DED970940CF6}" Directory_="APPDIR" Attributes="0" KeyPath="System.IO.Pipelines.dll"/>
-    <ROW Component="System.Memory.dll" ComponentId="{58B2C45A-13DE-4C6A-9FF4-FBE0015DBA91}" Directory_="APPDIR" Attributes="0" KeyPath="System.Memory.dll"/>
-    <ROW Component="System.Numerics.Vectors.dll" ComponentId="{BA97377E-3E45-45F4-B1BC-04A3F6125F1A}" Directory_="APPDIR" Attributes="0" KeyPath="System.Numerics.Vectors.dll"/>
-    <ROW Component="System.Runtime.CompilerServices.Unsafe.dll" ComponentId="{0D8FAC74-EA8B-4105-82D8-4A32066B515F}" Directory_="APPDIR" Attributes="0" KeyPath="System.Runtime.CompilerServices.Unsafe.dll"/>
-    <ROW Component="System.Text.Encodings.Web.dll" ComponentId="{DA953229-7B00-4573-A01D-B4055112E1F3}" Directory_="APPDIR" Attributes="0" KeyPath="System.Text.Encodings.Web.dll"/>
-    <ROW Component="System.Text.Json.dll" ComponentId="{72362625-5FBB-406B-98E5-47E42ADFF35F}" Directory_="APPDIR" Attributes="0" KeyPath="System.Text.Json.dll"/>
-    <ROW Component="System.Threading.Channels.dll" ComponentId="{BC599ABE-92D2-4AA8-9DFD-A81940C18375}" Directory_="APPDIR" Attributes="0" KeyPath="System.Threading.Channels.dll"/>
-    <ROW Component="System.Threading.Tasks.Extensions.dll" ComponentId="{55BB557B-7DAA-4616-AB82-F83BC0FB61C1}" Directory_="APPDIR" Attributes="0" KeyPath="System.Threading.Tasks.Extensions.dll"/>
-    <ROW Component="System.ValueTuple.dll" ComponentId="{5EAB1B76-25DB-4A13-B0D8-F91DA708B402}" Directory_="APPDIR" Attributes="0" KeyPath="System.ValueTuple.dll"/>
-    <ROW Component="schema.sql" ComponentId="{DF9BFCD5-8A57-4175-B380-31B2A47B036D}" Directory_="APPDIR" Attributes="0" KeyPath="SmartUlcService.exe.config" Type="0"/>
+    <ROW Component="Quartz.dll" ComponentId="{99921219-13BB-4525-AE95-75ED2AE99585}" Directory_="APPDIR" Attributes="0" KeyPath="Quartz.dll"/>
+    <ROW Component="ServiceStack.Common.dll" ComponentId="{7DD348F2-C9B9-4475-92C2-CFCC53D57650}" Directory_="APPDIR" Attributes="0" KeyPath="ServiceStack.Common.dll"/>
+    <ROW Component="ServiceStack.Interfaces.dll" ComponentId="{FD022866-B36A-4740-8A67-0AC5BD5CB195}" Directory_="APPDIR" Attributes="0" KeyPath="ServiceStack.Interfaces.dll"/>
+    <ROW Component="ServiceStack.OrmLite.PostgreSQL.dll" ComponentId="{58CF0ECE-4A8E-4D55-94B2-061867428DAD}" Directory_="APPDIR" Attributes="0" KeyPath="ServiceStack.OrmLite.PostgreSQL.dll"/>
+    <ROW Component="ServiceStack.OrmLite.dll" ComponentId="{07977648-E449-4515-9FDD-C928B09C2B1C}" Directory_="APPDIR" Attributes="0" KeyPath="ServiceStack.OrmLite.dll"/>
+    <ROW Component="ServiceStack.Text.dll" ComponentId="{F0E9277B-7794-4CE1-BDCB-24F2A26F91A0}" Directory_="APPDIR" Attributes="0" KeyPath="ServiceStack.Text.dll"/>
+    <ROW Component="SmartUlcService.exe" ComponentId="{E6D96BE3-1E05-4DA7-9840-4694C0CC3E39}" Directory_="APPDIR" Attributes="0" KeyPath="SmartUlcService.exe"/>
+    <ROW Component="System.Buffers.dll" ComponentId="{D4356744-6D74-432A-92B8-73C7D3C1A597}" Directory_="APPDIR" Attributes="0" KeyPath="System.Buffers.dll"/>
+    <ROW Component="System.Collections.Immutable.dll" ComponentId="{725BB77A-60C4-4F45-8130-8669EFF65A8F}" Directory_="APPDIR" Attributes="0" KeyPath="System.Collections.Immutable.dll"/>
+    <ROW Component="System.Diagnostics.DiagnosticSource.dll" ComponentId="{96570856-663E-45AD-81B5-BBFDD23489FF}" Directory_="APPDIR" Attributes="0" KeyPath="System.Diagnostics.DiagnosticSource.dll"/>
+    <ROW Component="System.IO.Pipelines.dll" ComponentId="{F2D05D1C-F2C4-42DB-A1EA-D5E145C5E76B}" Directory_="APPDIR" Attributes="0" KeyPath="System.IO.Pipelines.dll"/>
+    <ROW Component="System.Memory.dll" ComponentId="{11178BF5-21ED-4672-A483-D67BFFF97EF3}" Directory_="APPDIR" Attributes="0" KeyPath="System.Memory.dll"/>
+    <ROW Component="System.Numerics.Vectors.dll" ComponentId="{2CD5C803-2C68-472A-A961-9842A0327516}" Directory_="APPDIR" Attributes="0" KeyPath="System.Numerics.Vectors.dll"/>
+    <ROW Component="System.Runtime.CompilerServices.Unsafe.dll" ComponentId="{2D12D1D3-F627-4B9E-8EE6-E070AF08B64C}" Directory_="APPDIR" Attributes="0" KeyPath="System.Runtime.CompilerServices.Unsafe.dll"/>
+    <ROW Component="System.Text.Encodings.Web.dll" ComponentId="{E4340C70-F638-48AE-A8BD-AF791DCAD6B3}" Directory_="APPDIR" Attributes="0" KeyPath="System.Text.Encodings.Web.dll"/>
+    <ROW Component="System.Text.Json.dll" ComponentId="{A3B44635-6B87-4BE0-99DA-98DF60A7C375}" Directory_="APPDIR" Attributes="0" KeyPath="System.Text.Json.dll"/>
+    <ROW Component="System.Threading.Channels.dll" ComponentId="{2AED8C31-D296-4BDE-AB2D-3AAF5865D6AB}" Directory_="APPDIR" Attributes="0" KeyPath="System.Threading.Channels.dll"/>
+    <ROW Component="System.Threading.Tasks.Extensions.dll" ComponentId="{1A6120D7-D33D-4C76-A4EB-734A8D43CE35}" Directory_="APPDIR" Attributes="0" KeyPath="System.Threading.Tasks.Extensions.dll"/>
+    <ROW Component="System.ValueTuple.dll" ComponentId="{99D0D230-1835-451C-9F9E-D97392E25792}" Directory_="APPDIR" Attributes="0" KeyPath="System.ValueTuple.dll"/>
+    <ROW Component="schema_dump.sql" ComponentId="{C52201B7-BE41-4A51-8D5B-571569FFB1ED}" Directory_="APPDIR" Attributes="0" KeyPath="schema_dump.sql" Type="0"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiFeatsComponent">
     <ROW Feature="ServiceUlc" Title="Служба диагностики ULC" Description="Служба диагностики контроллеров" Display="2" Level="1" Directory_="APPDIR" Attributes="16"/>
@@ -88,13 +88,14 @@
     <ROW File="NLog.dll" Component_="NLog.dll" FileName="NLog.dll" Attributes="0" SourcePath="soft\NLog.dll" SelfReg="false"/>
     <ROW File="Npgsql.dll" Component_="Npgsql.dll" FileName="Npgsql.dll" Attributes="0" SourcePath="soft\Npgsql.dll" SelfReg="false"/>
     <ROW File="Quartz.dll" Component_="Quartz.dll" FileName="Quartz.dll" Attributes="0" SourcePath="soft\Quartz.dll" SelfReg="false"/>
+    <ROW File="schema_dump.sql" Component_="schema_dump.sql" FileName="SCHEMA~1.SQL|schema_dump.sql" Attributes="0" SourcePath="soft\schema_dump.sql" SelfReg="false"/>
     <ROW File="ServiceStack.Common.dll" Component_="ServiceStack.Common.dll" FileName="SERVIC~1.DLL|ServiceStack.Common.dll" Attributes="0" SourcePath="soft\ServiceStack.Common.dll" SelfReg="false"/>
     <ROW File="ServiceStack.Interfaces.dll" Component_="ServiceStack.Interfaces.dll" FileName="SERVIC~2.DLL|ServiceStack.Interfaces.dll" Attributes="0" SourcePath="soft\ServiceStack.Interfaces.dll" SelfReg="false"/>
     <ROW File="ServiceStack.OrmLite.dll" Component_="ServiceStack.OrmLite.dll" FileName="SERVIC~3.DLL|ServiceStack.OrmLite.dll" Attributes="0" SourcePath="soft\ServiceStack.OrmLite.dll" SelfReg="false"/>
     <ROW File="ServiceStack.OrmLite.PostgreSQL.dll" Component_="ServiceStack.OrmLite.PostgreSQL.dll" FileName="SERVIC~4.DLL|ServiceStack.OrmLite.PostgreSQL.dll" Attributes="0" SourcePath="soft\ServiceStack.OrmLite.PostgreSQL.dll" SelfReg="false"/>
     <ROW File="ServiceStack.Text.dll" Component_="ServiceStack.Text.dll" FileName="SERVIC~5.DLL|ServiceStack.Text.dll" Attributes="0" SourcePath="soft\ServiceStack.Text.dll" SelfReg="false"/>
     <ROW File="SmartUlcService.exe" Component_="SmartUlcService.exe" FileName="SMARTU~1.EXE|SmartUlcService.exe" Attributes="0" SourcePath="soft\SmartUlcService.exe" SelfReg="false" DigSign="true"/>
-    <ROW File="SmartUlcService.exe.config" Component_="schema.sql" FileName="SMARTU~1.CON|SmartUlcService.exe.config" Attributes="0" SourcePath="soft\SmartUlcService.exe.config" SelfReg="false"/>
+    <ROW File="SmartUlcService.exe.config" Component_="schema_dump.sql" FileName="SMARTU~1.CON|SmartUlcService.exe.config" Attributes="0" SourcePath="soft\SmartUlcService.exe.config" SelfReg="false"/>
     <ROW File="System.Buffers.dll" Component_="System.Buffers.dll" FileName="SYSTEM~1.DLL|System.Buffers.dll" Attributes="0" SourcePath="soft\System.Buffers.dll" SelfReg="false"/>
     <ROW File="System.Collections.Immutable.dll" Component_="System.Collections.Immutable.dll" FileName="SYSTEM~2.DLL|System.Collections.Immutable.dll" Attributes="0" SourcePath="soft\System.Collections.Immutable.dll" SelfReg="false"/>
     <ROW File="System.Diagnostics.DiagnosticSource.dll" Component_="System.Diagnostics.DiagnosticSource.dll" FileName="SYSTEM~3.DLL|System.Diagnostics.DiagnosticSource.dll" Attributes="0" SourcePath="soft\System.Diagnostics.DiagnosticSource.dll" SelfReg="false"/>
@@ -354,7 +355,7 @@
     <ROW Feature_="ServiceUlc" Component_="NLog.dll"/>
     <ROW Feature_="ServiceUlc" Component_="Npgsql.dll"/>
     <ROW Feature_="ServiceUlc" Component_="Quartz.dll"/>
-    <ROW Feature_="ServiceUlc" Component_="schema.sql"/>
+    <ROW Feature_="ServiceUlc" Component_="schema_dump.sql"/>
     <ROW Feature_="ServiceUlc" Component_="ServiceStack.Common.dll"/>
     <ROW Feature_="ServiceUlc" Component_="ServiceStack.Interfaces.dll"/>
     <ROW Feature_="ServiceUlc" Component_="ServiceStack.OrmLite.dll"/>
@@ -376,6 +377,14 @@
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiIconsComponent">
     <ROW Name="PCIcard_preferences.exe" SourcePath="PCI-card_preferences.ico" Index="0"/>
+  </COMPONENT>
+  <COMPONENT cid="caphyon.advinst.msicomp.MsiIniFileComponent">
+    <ROW IniFile="deep_arch" FileName="ULCSRV~1.INI|UlcSrvSettings.ini" DirProperty="APPDIR" Section="Schedule" Key="deep_arch" Value="30" Action="1" Component_="APPDIR"/>
+    <ROW IniFile="ip" FileName="ULCSRV~1.INI|UlcSrvSettings.ini" DirProperty="APPDIR" Section="DB" Key="ip" Value="[DB_ADDRESS]" Action="0" Component_="APPDIR"/>
+    <ROW IniFile="password" FileName="ULCSRV~1.INI|UlcSrvSettings.ini" DirProperty="APPDIR" Section="DBUser" Key="password" Value="[DB_PWD]" Action="0" Component_="APPDIR"/>
+    <ROW IniFile="port" FileName="ULCSRV~1.INI|UlcSrvSettings.ini" DirProperty="APPDIR" Section="DB" Key="port" Value="[DB_PORT]" Action="0" Component_="APPDIR"/>
+    <ROW IniFile="schedule" FileName="ULCSRV~1.INI|UlcSrvSettings.ini" DirProperty="APPDIR" Section="Schedule" Key="schedule" Value="10" Action="1" Component_="APPDIR"/>
+    <ROW IniFile="user" FileName="ULCSRV~1.INI|UlcSrvSettings.ini" DirProperty="APPDIR" Section="DBUser" Key="user" Value="[DB_USER]" Action="0" Component_="APPDIR"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiInstExSeqComponent">
     <ROW Action="AI_DOWNGRADE" Condition="AI_NEWERPRODUCTFOUND AND (UILevel &lt;&gt; 5)" Sequence="210"/>

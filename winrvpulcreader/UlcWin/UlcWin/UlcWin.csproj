@@ -178,6 +178,9 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Controls\BufferedListView.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Controls\LogNet\SignalChartDialog.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -188,7 +191,10 @@
     <Compile Include="Controls\Wait\ProgressDialog.Designer.cs">
       <DependentUpon>ProgressDialog.cs</DependentUpon>
     </Compile>
+    <Compile Include="DB\ActiveNodeCurrentDto.cs" />
+    <Compile Include="DB\CtrlNodeDto.cs" />
     <Compile Include="DB\NodeControlDto.cs" />
+    <Compile Include="DB\NodeWithControllerInfo.cs" />
     <Compile Include="ui\AllShcedulesForm.cs">
       <SubType>Form</SubType>
     </Compile>

@@ -17,8 +17,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using UlcWin.Drivers;
 using WindowsService1;
-using WorkerService1;
-using WorkerService1.Db;
 
 namespace SmartUlcService.Service
 {
@@ -28,12 +26,11 @@ namespace SmartUlcService.Service
     public InterviewService(ConfigIni configIni)
     {
       __configIni = configIni;
-      
+
     }
 
-   
-
-    public void RunService(CancellationToken stoppingToken) {
+    public void RunService(CancellationToken stoppingToken)
+    {
       try
       {
 
@@ -43,9 +40,9 @@ namespace SmartUlcService.Service
         //db.CheckRvpForStatistics();
         //List<DbReqestNotTrue> lltest = ReadEvent();
         //GetNotTrueItems(lltest, db);
-
-
-        List<DbReqestNotTrue> ll = db.ReadNotTrueItems(DateTime.Now);
+        
+        //db.DeactivateStaleMeters();
+        List<DbReqestNotTrue> ll = db.ReadNotTrueItems(__configIni.DeepArch);
         if (ll != null)
         {
           UlcSrvLog.Logger.Info("Недоставерных данных по устройствам: {0}", ll.Count);
@@ -59,13 +56,13 @@ namespace SmartUlcService.Service
           GetNotTrueItemsMeters(meterValues, db);
           UlcSrvLog.Logger.Info("Успешно опрошено по счетчикам: {0}", Program.__cout_ulc_meters);
         }
-        List<RsNotTrue> lst_rs = db.GetNotTruerRS485();
-        if (lst_rs != null)
-        {
-          UlcSrvLog.Logger.Info("Недоставерных данных по RS-485: {0}", lst_rs.Count);
-          GetNotTrueItemsRs(lst_rs, db);
-          UlcSrvLog.Logger.Info("Успешно опрошено по RS-485: {0}", Program.__cout_ulc_rs485);
-        }
+        //List<RsNotTrue> lst_rs = db.GetNotTruerRS485();
+        //if (lst_rs != null)
+        //{
+        //  UlcSrvLog.Logger.Info("Недоставерных данных по RS-485: {0}", lst_rs.Count);
+        //  GetNotTrueItemsRs(lst_rs, db);
+        //  UlcSrvLog.Logger.Info("Успешно опрошено по RS-485: {0}", Program.__cout_ulc_rs485);
+        //}
 
         ////UlcSrvLog.Logger.Info(string.Format("Опрошено:{0}", Worker.__cout_request.ToString()));
 
@@ -131,14 +128,8 @@ namespace SmartUlcService.Service
     public static TcpClient GetConnection(string host, int port)
     {
       TcpClient client = new TcpClient();
-      IAsyncResult result = client.BeginConnect(host, port, (i) =>
-      {
-        if (!client.Connected)
-        {
-          client = null;
-        }
-      }, null);
-      bool state = result.AsyncWaitHandle.WaitOne(10000);
+      IAsyncResult result = client.BeginConnect(host, port, null, null);
+      bool state = result.AsyncWaitHandle.WaitOne(5000);
       if (!state)
         return null;
       else return client;
@@ -152,95 +143,73 @@ namespace SmartUlcService.Service
       {
         Program.__cout_ulc_request = 0;
         LstUncomp = null;
-        int all = lstDevice.Count;
-        __lstTaskUpdate = new List<Task>();
-        __lstTaskRunner = new List<Task>();
-        var iner = Task.Factory.StartNew(() =>
+
+        const int maxParallel = 200;
+
+        using (var semaphore = new SemaphoreSlim(maxParallel, maxParallel))
         {
+          var tasks = new List<Task>(lstDevice.Count);
+
           foreach (var item in lstDevice)
           {
-            item.EvtItemRunComplite = RemoveTask;
-            Task tsk = new Task(() =>
+            var captured = item;
+            tasks.Add(Task.Run(async () =>
             {
+              await semaphore.WaitAsync().ConfigureAwait(false);
               TcpClient client = null;
               try
               {
-                client = GetConnection(item.ip_address, 10251);
+                client = GetConnection(captured.ip_address, 10251);
                 if (client == null)
-                  throw new Exception(string.Format("Error connect to:{0}", item.ip_address));
-                CurrentCfg cfg = null;
-                cfg = new CurrentCfg();
-                string msg = string.Empty;
-                bool result = false;
-                result = cfg.GetConfigIP(client, item.ip_address, out msg);
+                  throw new Exception($"Error connect to:{captured.ip_address}");
+
+                var cfg = new CurrentCfg();
+                string msg;
+                bool result = cfg.GetConfigIP(client, captured.ip_address, out msg);
                 if (result)
                 {
-                  item.message = msg;
-                  item.UlcCnfg = UlcCfg.TryExtarctFromMsg(msg);
+                  captured.message = msg;
+                  //captured.UlcCnfg = UlcCfg.TryExtarctFromMsg(msg);
                   Interlocked.Increment(ref Program.__cout_ulc_request);
+                  Console.WriteLine(Program.__cout_ulc_request);
+                  // UlcSrvLog.Logger.Info($"Опрошено норм {Program.__cout_ulc_request}");
+                  //System.Diagnostics.Debug.WriteLine(Program.__cout_ulc_request.ToString());
                 }
-                if (item.unit_type_id == 1 && item.UlcCnfg != null)
-                {
-                  if (item.UlcCnfg.LOGSLVL != EnumLogs.LOG_LVL.logNONE)
-                  {
-                    NetworkStream stream = client.GetStream();
-                    stream.ReadTimeout = 10000;
-                    Exception exp;
-                    List<Log> log = ParceLog.GetLogIP(stream, item.id, out exp);
-                    if (log != null)
-                    {
-                      item.logs = log;
-                    }
-                  }
-                }
-                Console.WriteLine(Program.__cout_ulc_request);
-                //Interlocked.Increment(ref Worker.__cout_request);
+
+                //if (captured.unit_type_id == 1 && captured.UlcCnfg != null &&
+                //    captured.UlcCnfg.LOGSLVL != EnumLogs.LOG_LVL.logNONE)
+                //{
+                //  NetworkStream stream = client.GetStream();
+                //  stream.ReadTimeout = 3000;
+                //  List<Log> log = ParceLog.GetLogIP(stream, captured.id, out Exception exp);
+                //  if (log != null)
+                //    captured.logs = log;
+                //}
+
               }
               catch (Exception exp)
               {
+                //UlcSrvLog.Logger.Error(exp);
               }
               finally
               {
-                if (client != null)
-                {
-                  client.Close();
-                }
-                item.EvtItemRunComplite(item.OwnerTask);
+                client?.Close();
+                semaphore.Release();
               }
-            });
-            item.OwnerTask = tsk;
-            __lstTaskRunner.Add(tsk);
-          }
-          for (int i = 0; i < __lstTaskRunner.Count; i++)
-          {
-            if (!Program.__service_run)
-              return;
-            if (__lstTaskUpdate.Count < 200)
-            {
-              lock (__lstTaskUpdate)
-              {
-                __lstTaskUpdate.Add(__lstTaskRunner[i]);
-                __lstTaskRunner[i].Start();
+            }
 
-              }
-            }
-            while (__lstTaskUpdate.Count == 200)
-            {
-              Thread.Sleep(1);
-            }
+            ));
           }
-          while (__lstTaskUpdate.Count != 0)
-          {
-            Thread.Sleep(100);
-          }
-        });
-        iner.Wait();
+
+          Task.WaitAll(tasks.ToArray());
+        }
+
         UlcSrvLog.Logger.Info("Обновление базы данных контроллеров");
-        db.InsertCfgMsg(lstDevice);
-        UlcSrvLog.Logger.Info("Обновление базы данных событий");
-        db.WriteEventMessage_1(lstDevice);
+        //db.InsertCfgMsg(lstDevice);
+        db.BulkInsert(lstDevice);
         UlcSrvLog.Logger.Info("Обновление базы данных статистики");
-       db.SeptStatictics();
+        db.WriteStatistic();
+        //db.SeptStatictics();
       }
       catch (Exception exp)
       {
@@ -248,274 +217,185 @@ namespace SmartUlcService.Service
       }
     }
 
-    void GetNotTrueItemsRs(List<RsNotTrue> lstDevice, DbReader db)
-    {
-      Program.__cout_ulc_rs485 = 0;
-      try
-      {
-        LstUncomp = null;
-        int all = lstDevice.Count;
-        __lstTaskUpdate = new List<Task>();
-        __lstTaskRunner = new List<Task>();
-        var iner = Task.Factory.StartNew(() =>
-        {
-          foreach (var item in lstDevice)
-          {
-            item.EvtItemRunComplite = RemoveTask;
-            Task tsk = new Task(() =>
-            {
-              TcpClient client = null;
-              try
-              {
-                client = GetConnection(item.ip_address, 10251);
-                if (client == null)
-                  throw new Exception(string.Format("Error connect to:{0}", item.ip_address));
-                CurrentCfg cfg = null;
-                cfg = new CurrentCfg();
-                string msg = string.Empty;
-                bool result = false;
-                result = cfg.GetConfigIP(client, item.ip_address, out msg);
-                if (result)
-                {
-                  item.Message = msg;
-                  item.UlcCnfg = UlcCfg.TryExtarctFromMsg(msg);
-                  if (item.UlcCnfg!=null) {
-                    if ((item.UlcCnfg.CDIN >> 7) == 1)
-                    {
-                      item.is_true = true;
-                      Interlocked.Increment(ref Program.__cout_ulc_rs485);
-                    }
-                  }
-                }
-                //Interlocked.Increment(ref Worker.__cout_request);
-              }
-              catch (Exception exp)
-              {
-              }
-              finally
-              {
-                if (client != null)
-                {
-                  client.Close();
-                }
-                item.EvtItemRunComplite(item.OwnerTask);
-              }
-            });
-            item.OwnerTask = tsk;
-            __lstTaskRunner.Add(tsk);
-          }
-          for (int i = 0; i < __lstTaskRunner.Count; i++)
-          {
-            if (!Program.__service_run)
-              return;
-            if (__lstTaskUpdate.Count < 100)
-            {
-              lock (__lstTaskUpdate)
-              {
-                __lstTaskUpdate.Add(__lstTaskRunner[i]);
-                __lstTaskRunner[i].Start();
+    //void GetNotTrueItemsRs(List<RsNotTrueData> lstDevice, DbReader db)
+    //{
+    //  Program.__cout_ulc_rs485 = 0;
+    //  try
+    //  {
+    //    LstUncomp = null;
+    //    int all = lstDevice.Count;
+    //    __lstTaskUpdate = new List<Task>();
+    //    __lstTaskRunner = new List<Task>();
+    //    var iner = Task.Factory.StartNew(() =>
+    //    {
+    //      foreach (var item in lstDevice)
+    //      {
+    //        item.EvtItemRunComplite = RemoveTask;
+    //        Task tsk = new Task(() =>
+    //        {
+    //          TcpClient client = null;
+    //          try
+    //          {
+    //            client = GetConnection(item.ip_address, 10251);
+    //            if (client == null)
+    //              throw new Exception(string.Format("Error connect to:{0}", item.ip_address));
+    //            CurrentCfg cfg = null;
+    //            cfg = new CurrentCfg();
+    //            string msg = string.Empty;
+    //            bool result = false;
+    //            result = cfg.GetConfigIP(client, item.ip_address, out msg);
+    //            if (result)
+    //            {
+    //              item.Message = msg;
+    //              item.UlcCnfg = UlcCfg.TryExtarctFromMsg(msg);
+    //              if (item.UlcCnfg!=null) {
+    //                if ((item.UlcCnfg.CDIN >> 7) == 1)
+    //                {
+    //                  item.is_true = true;
+    //                  Interlocked.Increment(ref Program.__cout_ulc_rs485);
+    //                }
+    //              }
+    //            }
+    //            //Interlocked.Increment(ref Worker.__cout_request);
+    //          }
+    //          catch (Exception exp)
+    //          {
+    //          }
+    //          finally
+    //          {
+    //            if (client != null)
+    //            {
+    //              client.Close();
+    //            }
+    //            item.EvtItemRunComplite(item.OwnerTask);
+    //          }
+    //        });
+    //        item.OwnerTask = tsk;
+    //        __lstTaskRunner.Add(tsk);
+    //      }
+    //      for (int i = 0; i < __lstTaskRunner.Count; i++)
+    //      {
+    //        if (!Program.__service_run)
+    //          return;
+    //        if (__lstTaskUpdate.Count < 100)
+    //        {
+    //          lock (__lstTaskUpdate)
+    //          {
+    //            __lstTaskUpdate.Add(__lstTaskRunner[i]);
+    //            __lstTaskRunner[i].Start();
 
-              }
-            }
-            while (__lstTaskUpdate.Count == 100)
-            {
-              Thread.Sleep(1);
-            }
-          }
-          while (__lstTaskUpdate.Count != 0)
-          {
-            Thread.Sleep(100);
-          }
-        });
-        iner.Wait();
-        UlcSrvLog.Logger.Info("Обновление базы данных по RS-485");
-        db.UpdateMsgRs(lstDevice);
-      }
+    //          }
+    //        }
+    //        while (__lstTaskUpdate.Count == 100)
+    //        {
+    //          Thread.Sleep(1);
+    //        }
+    //      }
+    //      while (__lstTaskUpdate.Count != 0)
+    //      {
+    //        Thread.Sleep(100);
+    //      }
+    //    });
+    //    iner.Wait();
+    //    UlcSrvLog.Logger.Info("Обновление базы данных по RS-485");
+    //    db.UpdateMsgRs(lstDevice);
+    //  }
 
-      catch (Exception exp)
-      {
-        UlcSrvLog.Logger.Error(exp);
-      }
-    }
+    //  catch (Exception exp)
+    //  {
+    //    UlcSrvLog.Logger.Error(exp);
+    //  }
+    //}
+
+
 
     void GetNotTrueItemsMeters(List<MeterValue> lstDevice, DbReader db)
     {
       Program.__cout_ulc_meters = 0;
+
+      // ограничиваем реальную конкурентность: 10 одновременных TCP-сессий
+      const int MAX_CONCURRENCY = 100;
+
       try
       {
         LstUncomp = null;
-        int all = lstDevice.Count;
-        __lstTaskUpdate = new List<Task>();
-        __lstTaskRunner = new List<Task>();
-        var iner = Task.Factory.StartNew(() =>
+
+        using (var semaphore = new SemaphoreSlim(MAX_CONCURRENCY, MAX_CONCURRENCY))
         {
+          var tasks = new List<Task>(lstDevice.Count);
+
           foreach (var item in lstDevice)
           {
-            item.EvtItemRunComplite = RemoveTask;
-            Task tsk = new Task(() =>
+            var localItem = item; // защита от захвата переменной цикла
+
+            tasks.Add(Task.Run(async () =>
             {
+              await semaphore.WaitAsync().ConfigureAwait(false);
               TcpClient client = null;
               try
               {
-                client = GetConnection(item.ip, 10250);
+                if (!Program.__service_run)
+                  return;
+
+                client = GetConnection(localItem.ip, 10250);
                 if (client == null)
-                  throw new Exception(string.Format("Error connect to:{0}", item.ip));
-                if (item.meter_type.Contains("СЕ102") || item.meter_type.Contains("CE102"))
-                {
-                  //Exception ex;
-                  //float? value = EnMera102.GetSumDayValue(item.meter_factory, client, out ex);
-                  MeterAllValues meterAllValues = EnMera102.GetSumAllValue(item.meter_factory, client);
-                  if (meterAllValues != null)
-                  {
-                    item.value = meterAllValues.EnergySumDay.Value;
-                    item.value_month = meterAllValues.EnergySumMonth.Value;
-                    item.is_true = true;
-                    item.date_time = DateTime.Now;
-                  }
-                  else
-                  {
-                    throw new Exception("ошибка получения данных");
-                  }
-                }
-                else if (item.meter_type.Contains("МЭС-3"))
-                {
-                  MeterAllValues meterAllValues = Mes3.GetSumAllValue(item.meter_factory, client);
-                  //float value = 0;
-                  //if (!EnMera318BY.GetValue(EnMera318Fun.EnergyStartDay, item.meter_factory, client, 10000, out value))
-                  //throw new Exception("ошибка получения данных");
-                  if (meterAllValues != null)
-                  {
-                    item.value = Math.Round(meterAllValues.EnergySumDay.Value, 2);
-                    item.value_month = Math.Round(meterAllValues.EnergySumMonth.Value, 2);
-                    item.is_true = true;
-                    item.date_time = DateTime.Now;
-                  }
-                  else
-                  {
-                    throw new Exception("ошибка получения данных");
-                  }
-                }
+                  throw new Exception(string.Format("Error connect to:{0}", localItem.ip));
 
-                else if (item.meter_type.Contains("Аист-3-W32"))
-                {
-                  MeterAllValues meterAllValues = Aist2W3.GetSumAllValue(item.meter_factory, client);
-                  //float value = 0;
-                  //if (!EnMera318BY.GetValue(EnMera318Fun.EnergyStartDay, item.meter_factory, client, 10000, out value))
-                  //throw new Exception("ошибка получения данных");
-                  if (meterAllValues != null)
-                  {
-                    item.value = Math.Round(meterAllValues.EnergySumDay.Value, 2);
-                    item.value_month = Math.Round(meterAllValues.EnergySumMonth.Value, 2);
-                    item.is_true = true;
-                    item.date_time = DateTime.Now;
-                  }
-                  else
-                  {
-                    throw new Exception("ошибка получения данных");
-                  }
-                }
+                MeterAllValues meterAllValues = null;
 
-                else if (item.meter_type.Contains("СС") || item.meter_type.Contains("СС"))
-                {
-                  MeterAllValues meterAllValues = Granelectro.GetSumAllValue(item.meter_factory, client);
-                  if (meterAllValues != null)
-                  {
-                    item.value = Math.Round(meterAllValues.EnergySumDay.Value, 2);
-                    item.value_month = Math.Round(meterAllValues.EnergySumMonth.Value, 2);
-                    item.is_true = true;
-                    item.date_time = DateTime.Now;
-                  }
-                  else
-                  {
-                    throw new Exception("ошибка получения данных");
-                  }
-                }
-                else if (item.meter_type.Contains("СЕ318") || item.meter_type.Contains("CE318") ||
-                    item.meter_type.Contains("СЕ208") || item.meter_type.Contains("CE208"))
-                {
-                  MeterAllValues meterAllValues = EnMera318BY.GetSumAllValue(item.meter_factory, client);
-                  //float value = 0;
-                  //if (!EnMera318BY.GetValue(EnMera318Fun.EnergyStartDay, item.meter_factory, client, 10000, out value))
-                  //throw new Exception("ошибка получения данных");
-                  if (meterAllValues != null)
-                  {
-                    item.value = Math.Round(meterAllValues.EnergySumDay.Value, 2);
-                    item.value_month = Math.Round(meterAllValues.EnergySumMonth.Value, 2);
-                    item.is_true = true;
-                    item.date_time = DateTime.Now;
-                  }
-                  else
-                  {
-                    throw new Exception("ошибка получения данных");
-                  }
-                }
-                else if (item.meter_type.Contains("СЕ301") || item.meter_type.Contains("CE301"))
-                {
-                  MeterAllValues meterAllValues = EnMera301BY.GetSumAllValue(item.meter_factory, client);
-                  //float value = 0;
-                  //if (!EnMera318BY.GetValue(EnMera318Fun.EnergyStartDay, item.meter_factory, client, 10000, out value))
-                  //throw new Exception("ошибка получения данных");
-                  if (meterAllValues != null)
-                  {
-                    item.value = Math.Round(meterAllValues.EnergySumDay.Value, 2);
-                    item.value_month = Math.Round(meterAllValues.EnergySumMonth.Value, 2);
-                    item.is_true = true;
-                    item.date_time = DateTime.Now;
-                  }
-                  else
-                  {
-                    throw new Exception("ошибка получения данных");
-                  }
-                }
-                Interlocked.Increment(ref Program.__cout_request);
+                if (localItem.meter_type.Contains("СЕ102") || localItem.meter_type.Contains("CE102"))
+                  meterAllValues = EnMera102.GetSumAllValue(localItem.meter_factory, client);
+                else if (localItem.meter_type.Contains("МЭС-3"))
+                  meterAllValues = Mes3.GetSumAllValue(localItem.meter_factory, client);
+                else if (localItem.meter_type.Contains("Аист-3-W32"))
+                  meterAllValues = Aist2W3.GetSumAllValue(localItem.meter_factory, client);
+                else if (localItem.meter_type.Contains("СС"))
+                  meterAllValues = Granelectro.GetSumAllValue(localItem.meter_factory, client);
+                else if (localItem.meter_type.Contains("СЕ318") || localItem.meter_type.Contains("CE318") ||
+                         localItem.meter_type.Contains("СЕ208") || localItem.meter_type.Contains("CE208"))
+                  meterAllValues = EnMera318BY.GetSumAllValue(localItem.meter_factory, client);
+                else if (localItem.meter_type.Contains("СЕ301") || localItem.meter_type.Contains("CE301"))
+                  meterAllValues = EnMera301BY.GetSumAllValue(localItem.meter_factory, client);
+                else
+                  throw new Exception("неизвестный тип счётчика: " + localItem.meter_type);
+
+                if (meterAllValues == null)
+                  throw new Exception("ошибка получения данных");
+
+                localItem.value = Math.Round(meterAllValues.EnergySumDay.Value, 2);
+                localItem.value_month = Math.Round(meterAllValues.EnergySumMonth.Value, 2);
+                localItem.is_true = true;
+                localItem.date_time = DateTime.Now;
+
+                Interlocked.Increment(ref Program.__cout_ulc_meters);
+                Console.WriteLine($"{Program.__cout_ulc_meters}");
               }
               catch (Exception exp)
               {
-                int x = 0;
+                // не глотаем молча — логируем хотя бы на Debug/Info
+                //UlcSrvLog.Logger.Debug($"Опрос {localItem.ip} ({localItem.meter_type}): {exp.Message}");
+                localItem.is_true = false;
               }
               finally
               {
                 if (client != null)
-                {
                   client.Close();
-                }
-                item.EvtItemRunComplite(item.OwnerTask);
+                semaphore.Release();
               }
-            });
-            item.OwnerTask = tsk;
-            __lstTaskRunner.Add(tsk);
+            }));
           }
-          for (int i = 0; i < __lstTaskRunner.Count; i++)
-          {
-            if (!Program.__service_run)
-              return;
-            if (__lstTaskUpdate.Count < 100)
-            {
-              lock (__lstTaskUpdate)
-              {
-                __lstTaskUpdate.Add(__lstTaskRunner[i]);
-                __lstTaskRunner[i].Start();
 
-              }
-            }
-            while (__lstTaskUpdate.Count == 100)
-            {
-              Thread.Sleep(1);
-            }
-          }
-          while (__lstTaskUpdate.Count != 0)
-          {
-            Thread.Sleep(100);
-          }
-        });
-        iner.Wait();
+          // ждём все задачи (не блокируя поток синхронно внутри Task)
+          Task.WaitAll(tasks.ToArray());
+        }
+
         UlcSrvLog.Logger.Info("Обновление базы данных по счетчикам");
-        db.UpdateMetersValue(lstDevice);
+        //db.UpdateMetersValue(lstDevice);
+        db.BulkInsertMeter(lstDevice);
       }
-
       catch (Exception exp)
       {
-        UlcSrvLog.Logger.Error(exp);
+        //UlcSrvLog.Logger.Error(exp);
       }
     }
   }

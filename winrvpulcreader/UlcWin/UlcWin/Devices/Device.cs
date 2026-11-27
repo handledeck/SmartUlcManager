@@ -26,7 +26,7 @@ namespace UlcWin.Devices
       {
         return EnumTypeController.ULC2;
       }
-      else if (version == "I3O2A1-LEM-4-FOTA-prIM" || version == "I1O1A1-LEM-4-FOTA")
+      else if (version == "I3O2A1-LEM-4-FOTA-prIM" || version == "I1O1A1-LEM-4-FOTA" || version=="I3O2A1-LEM-4-FOTA-PWR")
       {
         return EnumTypeController.ULC2Lite;
       }

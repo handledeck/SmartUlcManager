@@ -14,13 +14,12 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using WindowsService1;
-using WorkerService1;
 
 namespace SmartUlcService
 {
-  public partial class SmartUlcSrv:ServiceBase
+  public partial class SmartUlcSrv : ServiceBase
   {
-    UlcScheduleJob __ulcScheduleJob=null;
+    UlcScheduleJob __ulcScheduleJob = null;
     public SmartUlcSrv()
     {
       //InitializeComponent();
@@ -40,10 +39,10 @@ namespace SmartUlcService
       UlcSrvLog.Logger.Info("...........Старт службы...........");
       CancellationToken stoppingToken = new CancellationToken();
       __ulcScheduleJob = new UlcScheduleJob(Program.__configIni.Scheduler, stoppingToken);
-       __ulcScheduleJob.Start();
+      __ulcScheduleJob.Start();
     }
 
-    protected override  void OnStop()
+    protected override void OnStop()
     {
       __ulcScheduleJob.Stop();
       UlcSrvLog.Logger.Info("Служба остановлена");

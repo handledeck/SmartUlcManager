@@ -8,7 +8,7 @@
     <ROW Property="ARPNOREPAIR" Value="1"/>
     <ROW Property="ARPPRODUCTICON" Value="SmartUlcManager.exe" Type="8"/>
     <ROW Property="AiFeatIcoMainFeature" Value="PCIcard_view.exe" Type="8"/>
-    <ROW Property="Manufacturer" Value="UcVitebskEnergo"/>
+    <ROW Property="Manufacturer" Value="VitebskEnergo"/>
     <ROW Property="ProductCode" Value="1049:{71819AE4-0148-419E-893A-8695BF229830} " Type="16"/>
     <ROW Property="ProductLanguage" Value="1033"/>
     <ROW Property="ProductName" Value="SmartUlcManager"/>
@@ -38,39 +38,37 @@
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiCompsComponent">
     <ROW Component="APPDIR" ComponentId="{27D88111-2305-4A46-8980-604F19A0C8E5}" Directory_="APPDIR" Attributes="0"/>
+    <ROW Component="Dapper.dll" ComponentId="{86F78ABB-2FDC-4E4B-9215-DB750539C77E}" Directory_="soft_Dir" Attributes="0" KeyPath="Dapper.dll"/>
     <ROW Component="Delta.bin.env" ComponentId="{B44A6592-81EA-428C-8176-A12F2D541956}" Directory_="__Dir" Attributes="0" KeyPath="Delta.bin.env" Type="0"/>
     <ROW Component="Delta.bin.env_1" ComponentId="{2330324A-E10C-4355-BD79-FF91A5947711}" Directory_="__1_Dir" Attributes="0" KeyPath="Delta.bin.env_1" Type="0"/>
-    <ROW Component="GMap.NET.Core.dll" ComponentId="{C9F61139-84B5-4B45-A105-8FB6F3C7AB4C}" Directory_="soft_Dir" Attributes="0" KeyPath="GMap.NET.Core.dll"/>
-    <ROW Component="GMap.NET.WindowsForms.dll" ComponentId="{78863A19-AA3C-4262-A86F-0522BC61852A}" Directory_="soft_Dir" Attributes="0" KeyPath="GMap.NET.WindowsForms.dll"/>
-    <ROW Component="ListViewPrinter.dll" ComponentId="{7ACCA390-9563-4B1F-ACCF-C920D40768B4}" Directory_="soft_Dir" Attributes="0" KeyPath="ListViewPrinter.dll"/>
-    <ROW Component="Microsoft.Bcl.AsyncInterfaces.dll" ComponentId="{8C56D2DC-17AF-4501-BCC5-69D11A027352}" Directory_="soft_Dir" Attributes="0" KeyPath="Microsoft.Bcl.AsyncInterfaces.dll"/>
-    <ROW Component="NLog.dll" ComponentId="{363605BA-2A97-4BCA-9E54-7E0594006F57}" Directory_="soft_Dir" Attributes="0" KeyPath="NLog.dll"/>
-    <ROW Component="Npgsql.dll" ComponentId="{49F469CD-42EF-4EC5-B152-04E664332693}" Directory_="soft_Dir" Attributes="0" KeyPath="Npgsql.dll"/>
-    <ROW Component="ObjectListView.dll" ComponentId="{D5848667-069F-419E-97DB-92A3A5C2B2A3}" Directory_="soft_Dir" Attributes="0" KeyPath="ObjectListView.dll"/>
+    <ROW Component="ListViewPrinter.dll" ComponentId="{F6627492-5675-443F-8209-7DE289897C95}" Directory_="soft_Dir" Attributes="0" KeyPath="ListViewPrinter.dll"/>
+    <ROW Component="Microsoft.Bcl.AsyncInterfaces.dll" ComponentId="{EC26E9B3-F069-4C8F-A32C-423765070625}" Directory_="soft_Dir" Attributes="0" KeyPath="Microsoft.Bcl.AsyncInterfaces.dll"/>
+    <ROW Component="NLog.dll" ComponentId="{9BBB5BC2-C6D3-4986-88EC-61BDC65F321F}" Directory_="soft_Dir" Attributes="0" KeyPath="NLog.dll"/>
+    <ROW Component="Npgsql.dll" ComponentId="{0C605C33-130C-421F-866A-76E40023A134}" Directory_="soft_Dir" Attributes="0" KeyPath="Npgsql.dll"/>
+    <ROW Component="ObjectListView.dll" ComponentId="{792F25D1-0FA5-411C-BF32-46A05E2FB323}" Directory_="soft_Dir" Attributes="0" KeyPath="ObjectListView.dll"/>
     <ROW Component="ProductInformation" ComponentId="{4B0F8FB0-A6C8-4483-81FE-6610CFD48284}" Directory_="APPDIR" Attributes="4" KeyPath="Version"/>
-    <ROW Component="ServiceStack.Common.dll" ComponentId="{E5477F6E-7477-48C5-94DF-942D9B2612AE}" Directory_="soft_Dir" Attributes="0" KeyPath="ServiceStack.Common.dll"/>
-    <ROW Component="ServiceStack.Interfaces.dll" ComponentId="{7A0ED9D6-873C-414C-BB9C-A67412BAAC58}" Directory_="soft_Dir" Attributes="0" KeyPath="ServiceStack.Interfaces.dll"/>
-    <ROW Component="ServiceStack.OrmLite.PostgreSQL.dll" ComponentId="{55F9575E-EA5E-4176-8DFF-F10FA0A61FE1}" Directory_="soft_Dir" Attributes="0" KeyPath="ServiceStack.OrmLite.PostgreSQL.dll"/>
-    <ROW Component="ServiceStack.OrmLite.dll" ComponentId="{CCEFC4B1-EA2E-43AB-BD8E-9A79092A8CA8}" Directory_="soft_Dir" Attributes="0" KeyPath="ServiceStack.OrmLite.dll"/>
-    <ROW Component="ServiceStack.Text.dll" ComponentId="{51BDBFD5-FB7D-4AF6-A267-4832777B3643}" Directory_="soft_Dir" Attributes="0" KeyPath="ServiceStack.Text.dll"/>
-    <ROW Component="SmartUlcManager.exe" ComponentId="{9D80D1CA-F7A3-4DA5-AC0B-763EE19D1AF5}" Directory_="soft_Dir" Attributes="0" KeyPath="SmartUlcManager.exe"/>
-    <ROW Component="SmartUlcManager.exe.config" ComponentId="{1AB5B57C-C0FA-4442-8A24-CDEA3CFD237B}" Directory_="soft_Dir" Attributes="0" KeyPath="SmartUlcManager.exe.config" Type="0"/>
-    <ROW Component="SparkleLibrary.dll" ComponentId="{21829053-25F4-4FD7-9B05-877CB9519350}" Directory_="soft_Dir" Attributes="0" KeyPath="SparkleLibrary.dll"/>
-    <ROW Component="System.Buffers.dll" ComponentId="{DDFA5523-CA43-4085-BAE9-947D81DFFEB9}" Directory_="soft_Dir" Attributes="0" KeyPath="System.Buffers.dll"/>
-    <ROW Component="System.ComponentModel.Annotations.dll" ComponentId="{0B049772-6A04-443D-BA73-9B6F552BEBBE}" Directory_="soft_Dir" Attributes="0" KeyPath="System.ComponentModel.Annotations.dll"/>
-    <ROW Component="System.Memory.dll" ComponentId="{E4BCB8DF-A1C1-4298-BFAB-C264790028B5}" Directory_="soft_Dir" Attributes="0" KeyPath="System.Memory.dll"/>
-    <ROW Component="System.Numerics.Vectors.dll" ComponentId="{40E35339-7587-447D-9887-A8CA4A6F56D2}" Directory_="soft_Dir" Attributes="0" KeyPath="System.Numerics.Vectors.dll"/>
-    <ROW Component="System.Reflection.TypeExtensions.dll" ComponentId="{C9B8C3AD-5B71-49F4-8A9D-7A5C4D8EEA77}" Directory_="soft_Dir" Attributes="0" KeyPath="System.Reflection.TypeExtensions.dll"/>
-    <ROW Component="System.Runtime.CompilerServices.Unsafe.dll" ComponentId="{F1AC4BCD-94BC-4EE5-831B-2569B300CEB4}" Directory_="soft_Dir" Attributes="0" KeyPath="System.Runtime.CompilerServices.Unsafe.dll"/>
-    <ROW Component="System.Text.Encodings.Web.dll" ComponentId="{11CCF3C4-CDCE-42EF-9E8F-01FFD168CCD8}" Directory_="soft_Dir" Attributes="0" KeyPath="System.Text.Encodings.Web.dll"/>
-    <ROW Component="System.Text.Json.dll" ComponentId="{90F81528-423E-4584-9914-78D3B6D4C9B2}" Directory_="soft_Dir" Attributes="0" KeyPath="System.Text.Json.dll"/>
-    <ROW Component="System.Threading.Channels.dll" ComponentId="{01E89B58-369A-4292-B38D-3DA13F03C51E}" Directory_="soft_Dir" Attributes="0" KeyPath="System.Threading.Channels.dll"/>
-    <ROW Component="System.Threading.Tasks.Extensions.dll" ComponentId="{825CBDE7-0BC4-4C95-8EE9-56F0F36F1227}" Directory_="soft_Dir" Attributes="0" KeyPath="System.Threading.Tasks.Extensions.dll"/>
-    <ROW Component="System.ValueTuple.dll" ComponentId="{3F711D2D-E81E-4789-96A4-1FF21D638E13}" Directory_="soft_Dir" Attributes="0" KeyPath="System.ValueTuple.dll"/>
-    <ROW Component="System.Windows.Forms.Ribbon35.dll" ComponentId="{A4A7D0B6-292D-42E9-BB53-CD65B493E840}" Directory_="soft_Dir" Attributes="0" KeyPath="System.Windows.Forms.Ribbon35.dll"/>
-    <ROW Component="ZtpConfig.exe" ComponentId="{CF7658A1-D445-4505-8592-0F3A90F414F4}" Directory_="soft_Dir" Attributes="0" KeyPath="ZtpConfig.exe"/>
-    <ROW Component="ZtpLib.dll" ComponentId="{7FCE2145-5E48-45DC-80FE-3BD2CC77DD94}" Directory_="soft_Dir" Attributes="0" KeyPath="ZtpLib.dll"/>
-    <ROW Component="firmware.tgz" ComponentId="{57BFEB75-B6A7-4902-BC63-1BBA4F7782B6}" Directory_="fota_Dir" Attributes="0" KeyPath="firmware.tgz" Type="0"/>
+    <ROW Component="ServiceStack.Common.dll" ComponentId="{56C1A111-6904-4797-9518-60D50A967A4B}" Directory_="soft_Dir" Attributes="0" KeyPath="ServiceStack.Common.dll"/>
+    <ROW Component="ServiceStack.Interfaces.dll" ComponentId="{F31E2F59-2A9A-48F6-8152-DF1728AB848E}" Directory_="soft_Dir" Attributes="0" KeyPath="ServiceStack.Interfaces.dll"/>
+    <ROW Component="ServiceStack.OrmLite.PostgreSQL.dll" ComponentId="{CC058EDA-5702-4B57-A4C6-A23DA1BBD79D}" Directory_="soft_Dir" Attributes="0" KeyPath="ServiceStack.OrmLite.PostgreSQL.dll"/>
+    <ROW Component="ServiceStack.OrmLite.dll" ComponentId="{D46CB3F5-0184-436B-8872-78834D00C13A}" Directory_="soft_Dir" Attributes="0" KeyPath="ServiceStack.OrmLite.dll"/>
+    <ROW Component="ServiceStack.Text.dll" ComponentId="{4D27171C-0B16-42FA-9BE2-25C72C590C1C}" Directory_="soft_Dir" Attributes="0" KeyPath="ServiceStack.Text.dll"/>
+    <ROW Component="SmartUlcManager.exe" ComponentId="{0E1BE7EA-1B69-47E0-888A-AF02EC84886E}" Directory_="soft_Dir" Attributes="0" KeyPath="SmartUlcManager.exe"/>
+    <ROW Component="SparkleLibrary.dll" ComponentId="{435A1DEF-AB07-4326-A777-B63E87EF075F}" Directory_="soft_Dir" Attributes="0" KeyPath="SparkleLibrary.dll"/>
+    <ROW Component="System.Buffers.dll" ComponentId="{83C0EFFC-FFEF-40BF-A32E-488C412A8846}" Directory_="soft_Dir" Attributes="0" KeyPath="System.Buffers.dll"/>
+    <ROW Component="System.ComponentModel.Annotations.dll" ComponentId="{B9044D24-2811-4702-BDD7-E74E9A571384}" Directory_="soft_Dir" Attributes="0" KeyPath="System.ComponentModel.Annotations.dll"/>
+    <ROW Component="System.Memory.dll" ComponentId="{1A57130C-72BC-41CA-8E95-4D6348248B91}" Directory_="soft_Dir" Attributes="0" KeyPath="System.Memory.dll"/>
+    <ROW Component="System.Numerics.Vectors.dll" ComponentId="{23DE2AA9-C1E7-46AD-B599-B121E12C5CFC}" Directory_="soft_Dir" Attributes="0" KeyPath="System.Numerics.Vectors.dll"/>
+    <ROW Component="System.Reflection.TypeExtensions.dll" ComponentId="{0F36D183-422B-49EA-BA26-950F1D498567}" Directory_="soft_Dir" Attributes="0" KeyPath="System.Reflection.TypeExtensions.dll"/>
+    <ROW Component="System.Runtime.CompilerServices.Unsafe.dll" ComponentId="{CC96CB49-B7AF-4D05-A0DF-0178AE450E0C}" Directory_="soft_Dir" Attributes="0" KeyPath="System.Runtime.CompilerServices.Unsafe.dll"/>
+    <ROW Component="System.Text.Encodings.Web.dll" ComponentId="{21D50D05-A834-4975-862D-386186FF449A}" Directory_="soft_Dir" Attributes="0" KeyPath="System.Text.Encodings.Web.dll"/>
+    <ROW Component="System.Text.Json.dll" ComponentId="{4D6C74D4-BFBC-4BF1-8401-1130E1780F78}" Directory_="soft_Dir" Attributes="0" KeyPath="System.Text.Json.dll"/>
+    <ROW Component="System.Threading.Channels.dll" ComponentId="{06125014-AD5A-4BCA-9D51-0182944E3606}" Directory_="soft_Dir" Attributes="0" KeyPath="System.Threading.Channels.dll"/>
+    <ROW Component="System.Threading.Tasks.Extensions.dll" ComponentId="{69155BF9-737F-4094-BF81-2A4A54EF107A}" Directory_="soft_Dir" Attributes="0" KeyPath="System.Threading.Tasks.Extensions.dll"/>
+    <ROW Component="System.ValueTuple.dll" ComponentId="{B3C13A78-73A2-4CC8-AD64-E7ABCA73DA08}" Directory_="soft_Dir" Attributes="0" KeyPath="System.ValueTuple.dll"/>
+    <ROW Component="System.Windows.Forms.Ribbon35.dll" ComponentId="{C5AF6773-5501-4382-931A-23752EC4E1AB}" Directory_="soft_Dir" Attributes="0" KeyPath="System.Windows.Forms.Ribbon35.dll"/>
+    <ROW Component="ZtpLib.dll" ComponentId="{0D818BDA-20AB-4668-A026-FA30C4212BFA}" Directory_="soft_Dir" Attributes="0" KeyPath="ZtpLib.dll"/>
+    <ROW Component="appdevice.bin" ComponentId="{C89C278E-7EDC-4C81-93B5-E0FC91E21D6B}" Directory_="soft_Dir" Attributes="0" KeyPath="appdevice.bin" Type="0"/>
+    <ROW Component="firmware.tgz" ComponentId="{57BFEB75-B6A7-4902-BC63-1BBA4F7782B6}" Directory_="fota_Dir" Attributes="0" KeyPath="firmware_lite.tgz" Type="0"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiFeatsComponent">
     <ROW Feature="MainFeature" Title="Программа диагностики ULC 02" Description="Description" Display="3" Level="1" Directory_="APPDIR" Attributes="24"/>
@@ -79,42 +77,37 @@
   <COMPONENT cid="caphyon.advinst.msicomp.MsiFilesComponent">
     <ROW File="Delta.bin.env" Component_="Delta.bin.env" FileName="DELTAB~1.ENV|Delta.bin.env" Attributes="0" SourcePath="soft\12.00.839\Delta.bin.env" SelfReg="false"/>
     <ROW File="Delta.bin.env_1" Component_="Delta.bin.env_1" FileName="DELTAB~1.ENV|Delta.bin.env" Attributes="0" SourcePath="soft\12.01.830\Delta.bin.env" SelfReg="false"/>
-    <ROW File="firmware.tgz" Component_="firmware.tgz" FileName="firmware.tgz" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\fota\firmware.tgz" SelfReg="false"/>
     <ROW File="firmware_lite.tgz" Component_="firmware.tgz" FileName="FIRMWA~1.TGZ|firmware_lite.tgz" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\fota\firmware_lite.tgz" SelfReg="false"/>
     <ROW File="firmware_lite21.tgz" Component_="firmware.tgz" FileName="FIRMWA~2.TGZ|firmware_lite-2-1.tgz" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\fota\firmware_lite-2-1.tgz" SelfReg="false"/>
-    <ROW File="firmware_secure_f.tgz" Component_="firmware.tgz" FileName="FIRMWA~3.TGZ|firmware_secure_f.tgz" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\fota\firmware_secure_f.tgz" SelfReg="false"/>
-    <ROW File="firmware_tnc.tgz" Component_="firmware.tgz" FileName="FIRMWA~4.TGZ|firmware_tnc.tgz" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\fota\firmware_tnc.tgz" SelfReg="false"/>
     <ROW File="m2mapz.bin" Component_="firmware.tgz" FileName="m2mapz.bin" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\fota\m2mapz.bin" SelfReg="false"/>
-    <ROW File="GMap.NET.Core.dll" Component_="GMap.NET.Core.dll" FileName="GMAPNE~1.DLL|GMap.NET.Core.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\GMap.NET.Core.dll" SelfReg="false"/>
-    <ROW File="GMap.NET.WindowsForms.dll" Component_="GMap.NET.WindowsForms.dll" FileName="GMAPNE~2.DLL|GMap.NET.WindowsForms.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\GMap.NET.WindowsForms.dll" SelfReg="false"/>
-    <ROW File="ListViewPrinter.dll" Component_="ListViewPrinter.dll" FileName="LISTVI~1.DLL|ListViewPrinter.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\ListViewPrinter.dll" SelfReg="false"/>
-    <ROW File="Microsoft.Bcl.AsyncInterfaces.dll" Component_="Microsoft.Bcl.AsyncInterfaces.dll" FileName="MICROS~1.DLL|Microsoft.Bcl.AsyncInterfaces.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\Microsoft.Bcl.AsyncInterfaces.dll" SelfReg="false"/>
-    <ROW File="NLog.dll" Component_="NLog.dll" FileName="NLog.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\NLog.dll" SelfReg="false"/>
-    <ROW File="Npgsql.dll" Component_="Npgsql.dll" FileName="Npgsql.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\Npgsql.dll" SelfReg="false"/>
-    <ROW File="ObjectListView.dll" Component_="ObjectListView.dll" FileName="OBJECT~1.DLL|ObjectListView.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\ObjectListView.dll" SelfReg="false"/>
-    <ROW File="ServiceStack.Common.dll" Component_="ServiceStack.Common.dll" FileName="SERVIC~1.DLL|ServiceStack.Common.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\ServiceStack.Common.dll" SelfReg="false"/>
-    <ROW File="ServiceStack.Interfaces.dll" Component_="ServiceStack.Interfaces.dll" FileName="SERVIC~2.DLL|ServiceStack.Interfaces.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\ServiceStack.Interfaces.dll" SelfReg="false"/>
-    <ROW File="ServiceStack.OrmLite.dll" Component_="ServiceStack.OrmLite.dll" FileName="SERVIC~3.DLL|ServiceStack.OrmLite.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\ServiceStack.OrmLite.dll" SelfReg="false"/>
-    <ROW File="ServiceStack.OrmLite.PostgreSQL.dll" Component_="ServiceStack.OrmLite.PostgreSQL.dll" FileName="SERVIC~4.DLL|ServiceStack.OrmLite.PostgreSQL.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\ServiceStack.OrmLite.PostgreSQL.dll" SelfReg="false"/>
-    <ROW File="ServiceStack.Text.dll" Component_="ServiceStack.Text.dll" FileName="SERVIC~5.DLL|ServiceStack.Text.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\ServiceStack.Text.dll" SelfReg="false"/>
-    <ROW File="SmartUlcManager.exe" Component_="SmartUlcManager.exe" FileName="SMARTU~1.EXE|SmartUlcManager.exe" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\SmartUlcManager.exe" SelfReg="false" DigSign="true"/>
-    <ROW File="SmartUlcManager.exe.config" Component_="SmartUlcManager.exe.config" FileName="SMARTU~1.CON|SmartUlcManager.exe.config" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\SmartUlcManager.exe.config" SelfReg="false"/>
-    <ROW File="SparkleLibrary.dll" Component_="SparkleLibrary.dll" FileName="SPARKL~1.DLL|SparkleLibrary.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\SparkleLibrary.dll" SelfReg="false"/>
-    <ROW File="System.Buffers.dll" Component_="System.Buffers.dll" FileName="SYSTEM~1.DLL|System.Buffers.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\System.Buffers.dll" SelfReg="false"/>
-    <ROW File="System.ComponentModel.Annotations.dll" Component_="System.ComponentModel.Annotations.dll" FileName="SYSTEM~2.DLL|System.ComponentModel.Annotations.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\System.ComponentModel.Annotations.dll" SelfReg="false"/>
-    <ROW File="System.Memory.dll" Component_="System.Memory.dll" FileName="SYSTEM~3.DLL|System.Memory.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\System.Memory.dll" SelfReg="false"/>
-    <ROW File="System.Numerics.Vectors.dll" Component_="System.Numerics.Vectors.dll" FileName="SYSTEM~4.DLL|System.Numerics.Vectors.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\System.Numerics.Vectors.dll" SelfReg="false"/>
-    <ROW File="System.Reflection.TypeExtensions.dll" Component_="System.Reflection.TypeExtensions.dll" FileName="SYSTEM~5.DLL|System.Reflection.TypeExtensions.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\System.Reflection.TypeExtensions.dll" SelfReg="false"/>
-    <ROW File="System.Runtime.CompilerServices.Unsafe.dll" Component_="System.Runtime.CompilerServices.Unsafe.dll" FileName="SYSTEM~6.DLL|System.Runtime.CompilerServices.Unsafe.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\System.Runtime.CompilerServices.Unsafe.dll" SelfReg="false"/>
-    <ROW File="System.Text.Encodings.Web.dll" Component_="System.Text.Encodings.Web.dll" FileName="SYSTEM~7.DLL|System.Text.Encodings.Web.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\System.Text.Encodings.Web.dll" SelfReg="false"/>
-    <ROW File="System.Text.Json.dll" Component_="System.Text.Json.dll" FileName="SYSTEM~8.DLL|System.Text.Json.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\System.Text.Json.dll" SelfReg="false"/>
-    <ROW File="System.Threading.Channels.dll" Component_="System.Threading.Channels.dll" FileName="SYSTEM~9.DLL|System.Threading.Channels.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\System.Threading.Channels.dll" SelfReg="false"/>
-    <ROW File="System.Threading.Tasks.Extensions.dll" Component_="System.Threading.Tasks.Extensions.dll" FileName="SYSTE~10.DLL|System.Threading.Tasks.Extensions.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\System.Threading.Tasks.Extensions.dll" SelfReg="false"/>
-    <ROW File="System.ValueTuple.dll" Component_="System.ValueTuple.dll" FileName="SYSTE~11.DLL|System.ValueTuple.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\System.ValueTuple.dll" SelfReg="false"/>
-    <ROW File="System.Windows.Forms.Ribbon35.dll" Component_="System.Windows.Forms.Ribbon35.dll" FileName="SYSTE~12.DLL|System.Windows.Forms.Ribbon35.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\System.Windows.Forms.Ribbon35.dll" SelfReg="false"/>
-    <ROW File="ZtpConfig.exe" Component_="ZtpConfig.exe" FileName="ZTPCON~1.EXE|ZtpConfig.exe" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\ZtpConfig.exe" SelfReg="false" DigSign="true"/>
-    <ROW File="ZtpConfig.exe.config" Component_="SmartUlcManager.exe.config" FileName="ZTPCON~1.CON|ZtpConfig.exe.config" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\ZtpConfig.exe.config" SelfReg="false"/>
-    <ROW File="ZtpLib.dll" Component_="ZtpLib.dll" FileName="ZtpLib.dll" Attributes="0" SourcePath="..\..\winrvpulcreader\UlcWin\out\ZtpLib.dll" SelfReg="false"/>
+    <ROW File="appdevice.bin" Component_="appdevice.bin" FileName="APPDEV~1.BIN|appdevice.bin" Attributes="0" SourcePath="soft\appdevice.bin" SelfReg="false"/>
+    <ROW File="Dapper.dll" Component_="Dapper.dll" FileName="Dapper.dll" Attributes="0" SourcePath="soft\Dapper.dll" SelfReg="false"/>
+    <ROW File="ListViewPrinter.dll" Component_="ListViewPrinter.dll" FileName="LISTVI~1.DLL|ListViewPrinter.dll" Attributes="0" SourcePath="soft\ListViewPrinter.dll" SelfReg="false"/>
+    <ROW File="Microsoft.Bcl.AsyncInterfaces.dll" Component_="Microsoft.Bcl.AsyncInterfaces.dll" FileName="MICROS~1.DLL|Microsoft.Bcl.AsyncInterfaces.dll" Attributes="0" SourcePath="soft\Microsoft.Bcl.AsyncInterfaces.dll" SelfReg="false"/>
+    <ROW File="NLog.dll" Component_="NLog.dll" FileName="NLog.dll" Attributes="0" SourcePath="soft\NLog.dll" SelfReg="false"/>
+    <ROW File="Npgsql.dll" Component_="Npgsql.dll" FileName="Npgsql.dll" Attributes="0" SourcePath="soft\Npgsql.dll" SelfReg="false"/>
+    <ROW File="ObjectListView.dll" Component_="ObjectListView.dll" FileName="OBJECT~1.DLL|ObjectListView.dll" Attributes="0" SourcePath="soft\ObjectListView.dll" SelfReg="false"/>
+    <ROW File="ServiceStack.Common.dll" Component_="ServiceStack.Common.dll" FileName="SERVIC~1.DLL|ServiceStack.Common.dll" Attributes="0" SourcePath="soft\ServiceStack.Common.dll" SelfReg="false"/>
+    <ROW File="ServiceStack.Interfaces.dll" Component_="ServiceStack.Interfaces.dll" FileName="SERVIC~2.DLL|ServiceStack.Interfaces.dll" Attributes="0" SourcePath="soft\ServiceStack.Interfaces.dll" SelfReg="false"/>
+    <ROW File="ServiceStack.OrmLite.dll" Component_="ServiceStack.OrmLite.dll" FileName="SERVIC~3.DLL|ServiceStack.OrmLite.dll" Attributes="0" SourcePath="soft\ServiceStack.OrmLite.dll" SelfReg="false"/>
+    <ROW File="ServiceStack.OrmLite.PostgreSQL.dll" Component_="ServiceStack.OrmLite.PostgreSQL.dll" FileName="SERVIC~4.DLL|ServiceStack.OrmLite.PostgreSQL.dll" Attributes="0" SourcePath="soft\ServiceStack.OrmLite.PostgreSQL.dll" SelfReg="false"/>
+    <ROW File="ServiceStack.Text.dll" Component_="ServiceStack.Text.dll" FileName="SERVIC~5.DLL|ServiceStack.Text.dll" Attributes="0" SourcePath="soft\ServiceStack.Text.dll" SelfReg="false"/>
+    <ROW File="SmartUlcManager.exe" Component_="SmartUlcManager.exe" FileName="SMARTU~1.EXE|SmartUlcManager.exe" Attributes="0" SourcePath="soft\SmartUlcManager.exe" SelfReg="false" DigSign="true"/>
+    <ROW File="SmartUlcManager.exe.config" Component_="appdevice.bin" FileName="SMARTU~1.CON|SmartUlcManager.exe.config" Attributes="0" SourcePath="soft\SmartUlcManager.exe.config" SelfReg="false"/>
+    <ROW File="SparkleLibrary.dll" Component_="SparkleLibrary.dll" FileName="SPARKL~1.DLL|SparkleLibrary.dll" Attributes="0" SourcePath="soft\SparkleLibrary.dll" SelfReg="false"/>
+    <ROW File="System.Buffers.dll" Component_="System.Buffers.dll" FileName="SYSTEM~1.DLL|System.Buffers.dll" Attributes="0" SourcePath="soft\System.Buffers.dll" SelfReg="false"/>
+    <ROW File="System.ComponentModel.Annotations.dll" Component_="System.ComponentModel.Annotations.dll" FileName="SYSTEM~2.DLL|System.ComponentModel.Annotations.dll" Attributes="0" SourcePath="soft\System.ComponentModel.Annotations.dll" SelfReg="false"/>
+    <ROW File="System.Memory.dll" Component_="System.Memory.dll" FileName="SYSTEM~3.DLL|System.Memory.dll" Attributes="0" SourcePath="soft\System.Memory.dll" SelfReg="false"/>
+    <ROW File="System.Numerics.Vectors.dll" Component_="System.Numerics.Vectors.dll" FileName="SYSTEM~4.DLL|System.Numerics.Vectors.dll" Attributes="0" SourcePath="soft\System.Numerics.Vectors.dll" SelfReg="false"/>
+    <ROW File="System.Reflection.TypeExtensions.dll" Component_="System.Reflection.TypeExtensions.dll" FileName="SYSTEM~5.DLL|System.Reflection.TypeExtensions.dll" Attributes="0" SourcePath="soft\System.Reflection.TypeExtensions.dll" SelfReg="false"/>
+    <ROW File="System.Runtime.CompilerServices.Unsafe.dll" Component_="System.Runtime.CompilerServices.Unsafe.dll" FileName="SYSTEM~6.DLL|System.Runtime.CompilerServices.Unsafe.dll" Attributes="0" SourcePath="soft\System.Runtime.CompilerServices.Unsafe.dll" SelfReg="false"/>
+    <ROW File="System.Text.Encodings.Web.dll" Component_="System.Text.Encodings.Web.dll" FileName="SYSTEM~7.DLL|System.Text.Encodings.Web.dll" Attributes="0" SourcePath="soft\System.Text.Encodings.Web.dll" SelfReg="false"/>
+    <ROW File="System.Text.Json.dll" Component_="System.Text.Json.dll" FileName="SYSTEM~8.DLL|System.Text.Json.dll" Attributes="0" SourcePath="soft\System.Text.Json.dll" SelfReg="false"/>
+    <ROW File="System.Threading.Channels.dll" Component_="System.Threading.Channels.dll" FileName="SYSTEM~9.DLL|System.Threading.Channels.dll" Attributes="0" SourcePath="soft\System.Threading.Channels.dll" SelfReg="false"/>
+    <ROW File="System.Threading.Tasks.Extensions.dll" Component_="System.Threading.Tasks.Extensions.dll" FileName="SYSTE~10.DLL|System.Threading.Tasks.Extensions.dll" Attributes="0" SourcePath="soft\System.Threading.Tasks.Extensions.dll" SelfReg="false"/>
+    <ROW File="System.ValueTuple.dll" Component_="System.ValueTuple.dll" FileName="SYSTE~11.DLL|System.ValueTuple.dll" Attributes="0" SourcePath="soft\System.ValueTuple.dll" SelfReg="false"/>
+    <ROW File="System.Windows.Forms.Ribbon35.dll" Component_="System.Windows.Forms.Ribbon35.dll" FileName="SYSTE~12.DLL|System.Windows.Forms.Ribbon35.dll" Attributes="0" SourcePath="soft\System.Windows.Forms.Ribbon35.dll" SelfReg="false"/>
+    <ROW File="ZtpLib.dll" Component_="ZtpLib.dll" FileName="ZtpLib.dll" Attributes="0" SourcePath="soft\ZtpLib.dll" SelfReg="false"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.BootstrOptComponent">
     <ROW BootstrOptKey="GlobalOptions" DownloadFolder="[AppDataFolder][|Manufacturer]\[|ProductName]\prerequisites" Options="2"/>
@@ -340,8 +333,8 @@
     <ROW Feature_="MainFeature" Component_="ProductInformation"/>
     <ROW Feature_="MainFeature" Component_="Delta.bin.env"/>
     <ROW Feature_="MainFeature" Component_="Delta.bin.env_1"/>
-    <ROW Feature_="MainFeature" Component_="GMap.NET.Core.dll"/>
-    <ROW Feature_="MainFeature" Component_="GMap.NET.WindowsForms.dll"/>
+    <ROW Feature_="MainFeature" Component_="appdevice.bin"/>
+    <ROW Feature_="MainFeature" Component_="Dapper.dll"/>
     <ROW Feature_="MainFeature" Component_="ListViewPrinter.dll"/>
     <ROW Feature_="MainFeature" Component_="Microsoft.Bcl.AsyncInterfaces.dll"/>
     <ROW Feature_="MainFeature" Component_="NLog.dll"/>
@@ -353,7 +346,6 @@
     <ROW Feature_="MainFeature" Component_="ServiceStack.OrmLite.PostgreSQL.dll"/>
     <ROW Feature_="MainFeature" Component_="ServiceStack.Text.dll"/>
     <ROW Feature_="MainFeature" Component_="SmartUlcManager.exe"/>
-    <ROW Feature_="MainFeature" Component_="SmartUlcManager.exe.config"/>
     <ROW Feature_="MainFeature" Component_="SparkleLibrary.dll"/>
     <ROW Feature_="MainFeature" Component_="System.Buffers.dll"/>
     <ROW Feature_="MainFeature" Component_="System.ComponentModel.Annotations.dll"/>
@@ -367,14 +359,13 @@
     <ROW Feature_="MainFeature" Component_="System.Threading.Tasks.Extensions.dll"/>
     <ROW Feature_="MainFeature" Component_="System.ValueTuple.dll"/>
     <ROW Feature_="MainFeature" Component_="System.Windows.Forms.Ribbon35.dll"/>
-    <ROW Feature_="MainFeature" Component_="ZtpConfig.exe"/>
     <ROW Feature_="MainFeature" Component_="ZtpLib.dll"/>
     <ROW Feature_="MainFeature" Component_="firmware.tgz"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiIconsComponent">
     <ROW Name="PCIcard_view.exe" SourcePath="..\..\winrvpulcreader\UlcWin\UlcWin\PCI-card_view.ico" Index="0"/>
     <ROW Name="SmartUlcManager.exe" SourcePath="..\..\winrvpulcreader\UlcWin\out\SmartUlcManager.exe" Index="0"/>
-    <ROW Name="SmartUlcManager_1.exe" SourcePath="soft\SmartUlcManager.exe" Index="0"/>
+    <ROW Name="SmartUlcManager_1.exe" SourcePath="..\..\..\..\99\SmartUlcManager\Msi\client\soft\SmartUlcManager.exe" Index="0"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiInstExSeqComponent">
     <ROW Action="AI_DOWNGRADE" Condition="AI_NEWERPRODUCTFOUND AND (UILevel &lt;&gt; 5)" Sequence="210"/>
@@ -419,8 +410,8 @@
     <ROW Registry="Version" Root="-1" Key="Software\[Manufacturer]\[ProductName]" Name="Version" Value="[ProductVersion]" Component_="ProductInformation"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiShortsComponent">
-    <ROW Shortcut="SmartUlcManager" Directory_="DesktopFolder" Name="SMARTU~1|SmartUlcManager" Component_="SmartUlcManager.exe" Target="[#SmartUlcManager.exe]" Hotkey="0" Icon_="SmartUlcManager_1.exe" IconIndex="0" ShowCmd="1" WkDir="soft_Dir" CustomFlags="1"/>
-    <ROW Shortcut="SmartUlcManager_1" Directory_="ProgramMenuFolder" Name="SMARTU~1|SmartUlcManager" Component_="SmartUlcManager.exe" Target="[#SmartUlcManager.exe]" Hotkey="0" Icon_="SmartUlcManager_1.exe" IconIndex="0" ShowCmd="1" WkDir="soft_Dir" CustomFlags="1"/>
+    <ROW Shortcut="SmartUlcManager" Directory_="ProgramMenuFolder" Name="SMARTU~1|SmartUlcManager" Component_="SmartUlcManager.exe" Target="[#SmartUlcManager.exe]" Hotkey="0" Icon_="SmartUlcManager_1.exe" IconIndex="0" ShowCmd="1" WkDir="soft_Dir"/>
+    <ROW Shortcut="SmartUlcManager_1" Directory_="DesktopFolder" Name="SMARTU~1|SmartUlcManager" Component_="SmartUlcManager.exe" Target="[#SmartUlcManager.exe]" Hotkey="0" Icon_="SmartUlcManager_1.exe" IconIndex="0" ShowCmd="1" WkDir="soft_Dir"/>
   </COMPONENT>
   <COMPONENT cid="caphyon.advinst.msicomp.MsiThemeComponent">
     <ATTRIBUTE name="UsedTheme" value="classic"/>

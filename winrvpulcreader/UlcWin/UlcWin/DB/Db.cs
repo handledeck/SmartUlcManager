@@ -1,8 +1,10 @@
 ﻿//using InterUlc.CurCfg;
 //using InterUlc.Logs;
 //using InterUlc.UlcCfg;
+using Dapper;
 using InterUlc.Logs;
 using Npgsql;
+using NpgsqlTypes;
 using ServiceStack.OrmLite;
 using System;
 using System.Collections.Generic;
@@ -11,11 +13,15 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.Unicode;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using UlcWin;
+using UlcWin.Controls.ListViewHeaderMenu;
 using UlcWin.Controls.UlcMeterComponet;
 using UlcWin.DB;
 using UlcWin.Edit;
@@ -23,12 +29,14 @@ using UlcWin.Fota;
 using UlcWin.Statistics;
 using UlcWin.ui;
 using static InterUlc.Logs.EnumLogs;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.Tab;
 
 namespace InterUlc.Db
 {
- 
 
-  public enum EnumViewDevType {
+
+  public enum EnumViewDevType
+  {
     RVP = 0,
     ULC2 = 1,
     ALL = 2,
@@ -52,7 +60,8 @@ namespace InterUlc.Db
     public int NotNetItem { get; set; }
   }
 
-  public class UlcStatistic {
+  public class UlcStatistic
+  {
     /// <summary>
     /// Общее колличество
     /// </summary>
@@ -112,7 +121,8 @@ namespace InterUlc.Db
     IPHostEntry __host = null;
     public int __net_isTrue = 0;
     public event UpdateListObject UpdateListViewItems;
-    public List<OrmDbLogs> GetAllLogsByEvent(int intLogEvet) {
+    public List<OrmDbLogs> GetAllLogsByEvent(int intLogEvet)
+    {
       List<OrmDbLogs> lstOrmDbLogs = null;
       try
       {
@@ -130,7 +140,8 @@ namespace InterUlc.Db
 
     }
 
-    public void SetItemParent(List<ItemIp> itemIps, int new_parent) {
+    public void SetItemParent(List<ItemIp> itemIps, int new_parent)
+    {
       var dbFactory = new ServiceStack.OrmLite.OrmLiteConnectionFactory(this.__connection, PostgreSqlDialect.Provider);
       using (var db = dbFactory.Open())
       {
@@ -151,7 +162,8 @@ namespace InterUlc.Db
       //int x = 0;
     }
 
-    void GetNodeInfo() {
+    void GetNodeInfo()
+    {
 
     }
 
@@ -182,86 +194,97 @@ namespace InterUlc.Db
       }
     }
 
-    public UlcStatistic GetStatistic() {
+    public UlcStatistic GetStatistic()
+    {
 
-      var consql = new NpgsqlConnection(this.__connection);
+      //var consql = new NpgsqlConnection(this.__connection);
       UlcStatistic ulcStatistic = null;
+
       try
       {
-        consql.Open();
+        var lst_full = GetActiveByUnitTypeAsync();
+        //consql.Open();
         ulcStatistic = new UlcStatistic();
-
+        ulcStatistic.All = lst_full.Count;
         //Выбор всех объектов
-        var sql = "select count(*) from main_nodes mn where mn.node_kind_id =3 and active =1";
-        var cmd = new NpgsqlCommand(sql, consql);
-        ulcStatistic.All = (long)cmd.ExecuteScalar();
+        //var sql = "select count(*) from main_nodes mn where mn.node_kind_id =3 and active =1";
+        //var cmd = new NpgsqlCommand(sql, consql);
+        //ulcStatistic.All = (long)cmd.ExecuteScalar();
 
         //Всего РВП
-        sql = "select count(*) from main_nodes mn2, main_ctrlinfo mc where mn2.node_kind_id =3 and active =1 and mn2.id =mc.id and mc.unit_type_id =0";
-        cmd.CommandText = sql;
-        ulcStatistic.AllRvp = (long)cmd.ExecuteScalar();
+        //sql = "select count(*) from main_nodes mn2, main_ctrlinfo mc where mn2.node_kind_id =3 and active =1 and mn2.id =mc.id and mc.unit_type_id =0";
+        //cmd.CommandText = sql;
+        ulcStatistic.AllRvp=lst_full.Where(x => x.UnitTypeId == 0).Count();
+        //ulcStatistic.AllRvp = (long)cmd.ExecuteScalar();
         //Всего ULC
-        sql = "select count(*) from main_nodes mn2, main_ctrlinfo mc where mn2.node_kind_id =3 and active =1 and mn2.id =mc.id and mc.unit_type_id =1";
-        cmd.CommandText = sql;
-        ulcStatistic.AllUlc = (long)cmd.ExecuteScalar();
+        //sql = "select count(*) from main_nodes mn2, main_ctrlinfo mc where mn2.node_kind_id =3 and active =1 and mn2.id =mc.id and mc.unit_type_id =1";
+        //cmd.CommandText = sql;
+
+        //ulcStatistic.AllUlc = (long)cmd.ExecuteScalar();
+        ulcStatistic.AllUlc = lst_full.Where(x => x.UnitTypeId >0).Count();
         //Всего не на связи
-        sql = string.Format("select count(mi.id) from main_nodes mi " +
-                            "left join main_ctrlinfo mc on mc.id = mi.id " +
-                            "left join main_ctrldata mc2 on mc2.ctrl_id = mc.id and mc2.\"current_time\" > '{0}' " +
-                            "where(mc.unit_type_id = 1 or mc.unit_type_id = 0)  and mc2.id isnull and mi.active = 1", DateTime.Now.ToString("yyyy-MM-dd"));
+        //sql = string.Format("select count(mi.id) from main_nodes mi " +
+        //                    "left join main_ctrlinfo mc on mc.id = mi.id " +
+        //                    "left join main_ctrldata mc2 on mc2.ctrl_id = mc.id and mc2.\"current_time\" > '{0}' " +
+        //                    "where(mc.unit_type_id = 1 or mc.unit_type_id = 0)  and mc2.id isnull and mi.active = 1", DateTime.Now.ToString("yyyy-MM-dd"));
         //sql = string.Format("select count(*) from main_ctrlinfo mn ,main_ctrldata mc where mn.id =mc.ctrl_id and mc.\"current_time\" >'{0}'", DateTime.Now.ToString("yyyy-MM-dd"));
-        cmd.CommandText = sql;
-        long nn = (long)cmd.ExecuteScalar();
-        ulcStatistic.NetErrorAll = nn;// ulcStatistic.All - nn;
-                                      //Всего нет связи по RS
+        //cmd.CommandText = sql;
+        //long nn = (long)cmd.ExecuteScalar();
+        //ulcStatistic.NetErrorAll = nn;// ulcStatistic.All - nn;
+        ulcStatistic.NetErrorAll= lst_full.Where(x => x.Body==null).Count();
+        //Всего нет связи по RS
         /* Учитывая активность по RS*/
-        sql = string.Format("WITH temporaryTable(id) as " +
-         "(SELECT * from main_ctrlinfo mc where mc.unit_type_id=1 and mc.rs_stat=1) " +
-          "select count(md.id) FROM temporaryTable, main_ctrldata md where temporaryTable.id=md.ctrl_id and md.\"current_time\" > '{0}' and (md.cdin >>7)=0", DateTime.Now.ToString("yyyy-MM-dd"));
+        //sql = string.Format("WITH temporaryTable(id) as " +
+         //"(SELECT * from main_ctrlinfo mc where mc.unit_type_id=1 and mc.rs_stat=1) " +
+          //"select count(md.id) FROM temporaryTable, main_ctrldata md where temporaryTable.id=md.ctrl_id and md.\"current_time\" > '{0}' and (md.cdin >>7)=0", DateTime.Now.ToString("yyyy-MM-dd"));
 
 
         //sql = string.Format("select count(*) from main_ctrlinfo mn ,main_ctrldata mc where mn.id = mc.ctrl_id and mn.unit_type_id =1 and (mc.cdin >>7)=0 and mc.\"current_time\" >'{0}'", DateTime.Now.ToString("yyyy-MM-dd"));
-        cmd.CommandText = sql;
-        ulcStatistic.AllErrorRs = (long)cmd.ExecuteScalar();
+        //cmd.CommandText = sql;
+        //ulcStatistic.AllErrorRs = (long)cmd.ExecuteScalar();
+        ulcStatistic.AllErrorRs = 0;
         //Всего слабый сигнал GSM
-        sql = string.Format("select count(*) from main_ctrlinfo mn ,main_ctrldata mc where mn.id = mc.ctrl_id and  ((-113 + (mc.signal) * 2))<-100 and mc.\"current_time\" >'{0}'", DateTime.Now.ToString("yyyy-MM-dd"));
-        cmd.CommandText = sql;
-        ulcStatistic.AllErrorGsm = (long)cmd.ExecuteScalar();
+        //sql = string.Format("select count(*) from main_ctrlinfo mn ,main_ctrldata mc where mn.id = mc.ctrl_id and  ((-113 + (mc.signal) * 2))<-100 and mc.\"current_time\" >'{0}'", DateTime.Now.ToString("yyyy-MM-dd"));
+        //cmd.CommandText = sql;
+        //ulcStatistic.AllErrorGsm = (long)cmd.ExecuteScalar();
+        ulcStatistic.AllErrorGsm = lst_full.Where(x => x.Signal < -100).Count();
         // Всего контроллеров ULC не на связи
-        sql = string.Format("select count(mi.id) from main_nodes mi " +
-                            "left join main_ctrlinfo mc on mc.id = mi.id " +
-                            "left join main_ctrldata mc2 on mc2.ctrl_id = mc.id and mc2.\"current_time\" > '{0}' " +
-                            "where mc.unit_type_id = 1 and mc2.id isnull and mi.active = 1", DateTime.Now.ToString("yyyy-MM-dd"));
+        //sql = string.Format("select count(mi.id) from main_nodes mi " +
+          //                  "left join main_ctrlinfo mc on mc.id = mi.id " +
+          //                  "left join main_ctrldata mc2 on mc2.ctrl_id = mc.id and mc2.\"current_time\" > '{0}' " +
+          //                  "where mc.unit_type_id = 1 and mc2.id isnull and mi.active = 1", DateTime.Now.ToString("yyyy-MM-dd"));
 
         //sql = string.Format("select count(*) from main_ctrlinfo mn ,main_ctrldata mc where mn.id =mc.ctrl_id and mn.unit_type_id =1 and mc.\"current_time\" >'{0}'", DateTime.Now.ToString("yyyy-MM-dd"));
-        cmd.CommandText = sql;
-        nn = (long)cmd.ExecuteScalar();
-        ulcStatistic.NetErrorUlc = nn;//ulcStatistic.AllUlc -nn;
+        //cmd.CommandText = sql;
+        //nn = (long)cmd.ExecuteScalar();
+        //ulcStatistic.NetErrorUlc = nn;//ulcStatistic.AllUlc -nn;
+        ulcStatistic.NetErrorUlc=lst_full.Where(x=> x.UnitTypeId>0 && x.Body==null).Count();
         // всего ulc ошибка RS 
-        ulcStatistic.UlcErrorRs = ulcStatistic.AllErrorRs;
+        ulcStatistic.UlcErrorRs = 0;// ulcStatistic.AllErrorRs;
         //всего ulc GSM  
-        sql = string.Format("select count(*) from main_ctrlinfo mn ,main_ctrldata mc where mn.id = mc.ctrl_id and mn.unit_type_id =1 and  ((-113 + (mc.signal) * 2))<-100 and mc.\"current_time\" >'{0}'", DateTime.Now.ToString("yyyy-MM-dd"));
-        cmd.CommandText = sql;
-        ulcStatistic.UlcErrorGsm = (long)cmd.ExecuteScalar();
-
+        //sql = string.Format("select count(*) from main_ctrlinfo mn ,main_ctrldata mc where mn.id = mc.ctrl_id and mn.unit_type_id =1 and  ((-113 + (mc.signal) * 2))<-100 and mc.\"current_time\" >'{0}'", DateTime.Now.ToString("yyyy-MM-dd"));
+        //cmd.CommandText = sql;
+        //ulcStatistic.UlcErrorGsm = (long)cmd.ExecuteScalar();
+        ulcStatistic.UlcErrorGsm=lst_full.Where(x=> x.UnitTypeId>0 && x.Body==null).Count();
 
         // Всего контроллеров RVP не на связи
         //sql = string.Format("select count(*) from main_ctrlinfo mn ,main_ctrldata mc where mn.id =mc.ctrl_id and mn.unit_type_id =0 and mc.\"current_time\" >'{0}'", DateTime.Now.ToString("yyyy-MM-dd"));
-        sql = string.Format("select count(mi.id) from main_nodes mi " +
-                           "left join main_ctrlinfo mc on mc.id = mi.id " +
-                           "left join main_ctrldata mc2 on mc2.ctrl_id = mc.id and mc2.\"current_time\" > '{0}' " +
-                           "where mc.unit_type_id = 0 and mc2.id isnull and mi.active = 1", DateTime.Now.ToString("yyyy-MM-dd"));
+        //sql = string.Format("select count(mi.id) from main_nodes mi " +
+          //                 "left join main_ctrlinfo mc on mc.id = mi.id " +
+          //                 "left join main_ctrldata mc2 on mc2.ctrl_id = mc.id and mc2.\"current_time\" > '{0}' " +
+          //                 "where mc.unit_type_id = 0 and mc2.id isnull and mi.active = 1", DateTime.Now.ToString("yyyy-MM-dd"));
 
-        cmd.CommandText = sql;
-        nn = (long)cmd.ExecuteScalar();
-        ulcStatistic.NetErrorRvp = nn;// ulcStatistic.AllRvp - nn;
+        //cmd.CommandText = sql;
+        //nn = (long)cmd.ExecuteScalar();
+        //ulcStatistic.NetErrorRvp = nn;// ulcStatistic.AllRvp - nn;
+        ulcStatistic.NetErrorRvp=lst_full.Where(x=> x.UnitTypeId==0 && x.Body==null).Count() ;
         //всего рвп неисправность rs
         ulcStatistic.RvpErrorRs = 0;
         //всего rvp GSM
-        sql = string.Format("select count(*) from main_ctrlinfo mn ,main_ctrldata mc where mn.id = mc.ctrl_id and mn.unit_type_id =0 and  ((-113 + (mc.signal) * 2))<-100 and mc.\"current_time\" >'{0}'", DateTime.Now.ToString("yyyy-MM-dd"));
-        cmd.CommandText = sql;
-        ulcStatistic.RvpErrorGsm = (long)cmd.ExecuteScalar();
-
+        //sql = string.Format("select count(*) from main_ctrlinfo mn ,main_ctrldata mc where mn.id = mc.ctrl_id and mn.unit_type_id =0 and  ((-113 + (mc.signal) * 2))<-100 and mc.\"current_time\" >'{0}'", DateTime.Now.ToString("yyyy-MM-dd"));
+        //cmd.CommandText = sql;
+        //ulcStatistic.RvpErrorGsm = (long)cmd.ExecuteScalar();
+        //ulcStatistic.RvpErrorGsm = lst_full.Where(x => x.UnitTypeId == 0 && x.Signal < -100).Count();
         #region FirstOrTwo
         //sql = "select count(*) from(select mn.id,mn.\"name\",mi.ip_address, mi.phone_num ,mi.unit_type_id ,mi.meters , V.* FROM main_ctrlinfo mi " +
         //     "inner join main_nodes mn on mi.id = mn.id " +
@@ -442,21 +465,23 @@ namespace InterUlc.Db
         //cmd.CommandText = sql;
         //ulcStatistic.AllUusiNet = (long)cmd.ExecuteScalar();
         #endregion
-        consql.Close();
+        //consql.Close();
       }
       catch
       {
         return null;
       }
-      finally {
+      finally
+      {
 
-        consql.Close();
+        //consql.Close();
       }
       return ulcStatistic;
 
     }
 
-    public void SetStringConnection() {
+    public void SetStringConnection()
+    {
       //this.__connection = string.Format("Host={0};Port={3};Username={1};Password={2};Database=ctrl_mon_dev",
       //this.__dBIpAddress, this.__user_db, this.__user_db_pwd, 5432);
       this.__connection = string.Format("Host={0};Port={3};Username={1};Password={2};Database=ctrl_mon_dev",
@@ -474,7 +499,8 @@ namespace InterUlc.Db
 
     }
 
-    Exception CheckForSuperUser(IDbCommand cmd) {
+    Exception CheckForSuperUser(IDbCommand cmd)
+    {
       Exception exc = null;
       string sql = string.Format("SELECT *FROM pg_catalog.pg_user where usename='{0}'", this.__DbUserName);
       try
@@ -483,7 +509,8 @@ namespace InterUlc.Db
         NpgsqlDataReader rd = (NpgsqlDataReader)cmd.ExecuteReader();
         if (rd.HasRows)
         {
-          if (rd.Read()) {
+          if (rd.Read())
+          {
             bool supUsr = (bool)rd["usesuper"];
             if (supUsr == false)
               exc = new Exception();
@@ -564,12 +591,14 @@ namespace InterUlc.Db
       {
         return false;
       }
-      finally {
+      finally
+      {
         if (consql.State == System.Data.ConnectionState.Open)
           consql.Close();
       }
     }
-    public List<UlcUser> GetAllUsers() {
+    public List<UlcUser> GetAllUsers()
+    {
       //Dictionary<int, string> utype = null;
       var sql = "select * from main_user";
       var consql = new NpgsqlConnection(this.__connection);
@@ -599,7 +628,8 @@ namespace InterUlc.Db
       return ulcUserList;
     }
 
-    void GetNodeItemInfo() {
+    void GetNodeItemInfo()
+    {
 
     }
 
@@ -695,11 +725,13 @@ namespace InterUlc.Db
         cmd.CommandText = sql;
         x = cmd.ExecuteNonQuery();
       }
-      catch  {
+      catch
+      {
       }
     }
 
-    public int DeleteUserItem(int idRecord, string name) {
+    public int DeleteUserItem(int idRecord, string name)
+    {
       try
       {
         var dbFactory = new ServiceStack.OrmLite.OrmLiteConnectionFactory(this.__connection, PostgreSqlDialect.Provider);
@@ -721,7 +753,8 @@ namespace InterUlc.Db
     }
 
 
-    string GetSqlStringForUser(UlcUser ulcUser) {
+    string GetSqlStringForUser(UlcUser ulcUser)
+    {
       string sql = string.Empty;
       switch (ulcUser.AccsessLavel)
       {
@@ -743,7 +776,8 @@ namespace InterUlc.Db
     }
 
 
-    void SetGrandUser(UlcUser ulcUser, IDbCommand cmd) {
+    void SetGrandUser(UlcUser ulcUser, IDbCommand cmd)
+    {
       try
       {
         //IDbCommand cmd = dbConnection.CreateCommand();
@@ -765,8 +799,9 @@ namespace InterUlc.Db
         result = cmd.ExecuteNonQuery();
 
       }
-      catch  {
-       
+      catch
+      {
+
       }
     }
 
@@ -830,7 +865,8 @@ namespace InterUlc.Db
       }
     }
 
-    public long? AddTreeItem(int? parentID, string name, string node_full_path, SqlTreeNodes sqlTreeNodes) {
+    public long? AddTreeItem(int? parentID, string name, string node_full_path, SqlTreeNodes sqlTreeNodes)
+    {
       string sql = string.Empty;
       IDbTransaction iTrz = null;
       long? idR;
@@ -896,7 +932,8 @@ namespace InterUlc.Db
       //return rowf;
     }
 
-    public List<int> GetListItemRoot(int idRoot, EnumViewDevType enmDevType) {
+    public List<int> GetListItemRoot(int idRoot, EnumViewDevType enmDevType)
+    {
       List<int> lstRoot = null;
       string sql_ip = string.Empty;
       //switch (enmDevType)
@@ -949,7 +986,8 @@ namespace InterUlc.Db
       return lstRoot;
     }
 
-    public Dictionary<int, string> GetTypeController() {
+    public Dictionary<int, string> GetTypeController()
+    {
 
       /*Dictionary<int, string> utype = null;
       var sql = "select * from main_unittypes order by id";
@@ -998,7 +1036,8 @@ namespace InterUlc.Db
         foreach (var item in lstResBody)
         {
           OrmResObjects result = lstRes.Find(res => res.id == item.id);
-          if (result != null) {
+          if (result != null)
+          {
             result.date = item.date;
             result.body = item.body;
           }
@@ -1065,18 +1104,19 @@ namespace InterUlc.Db
       return false;
     }
 
-    public void DeleteNodes(List<ListViewItem> items) {
+    public void DeleteNodes(List<ListViewItem> items)
+    {
       var con_ip = new NpgsqlConnection(this.__connection);
       con_ip.Open();
       foreach (var item in items)
       {
         ItemIp it = (ItemIp)item.Tag;
-        int res=con_ip.DeleteById<OrmDbNodes>(it.Id);
+        int res = con_ip.DeleteById<OrmDbNodes>(it.Id);
       }
-      
-    }  
-    
-    public void _ViewRes(ListView list, int res, DateTime dt, EnumViewDevType enmDevType)
+
+    }
+
+    public List<ListViewItem> _ViewRes(/*ListView list,*/ int res, DateTime dt, EnumViewDevType enmDevType)
     {
       //GetResObjects(res, (int)enmDevType);
 
@@ -1085,241 +1125,99 @@ namespace InterUlc.Db
       __isTrue = 0;
       __net_isTrue = 0;
       string sql_ip = string.Empty;
-      switch (enmDevType)
-      {
-        case EnumViewDevType.RVP:
-          sql_ip = string.Format("SELECT * FROM main_nodes mn full join main_ctrlinfo ci on ci.id = mn.id " +
-              "where mn.parent_id = {0} and ci.unit_type_id=0 order by mn.name", res);
-          break;
-        case EnumViewDevType.ULC2:
-
-          /*
-           select mn.id , mn.name, mn.active ,mn.light ,mn."comments",mc.ip_address, mc.phone_num,mc.unit_type_id 
-           from main_nodes mn, main_ctrlinfo mc
-           where mn.parent_id =13 and mc.id =mn.id 
-           */
-          sql_ip = string.Format("SELECT * FROM main_nodes mn full join main_ctrlinfo ci on ci.id = mn.id " +
-              "where mn.parent_id = {0} and ci.unit_type_id>0 order by mn.name", res);
-          break;
-        case EnumViewDevType.ALL:
-          sql_ip = string.Format("SELECT* FROM main_nodes mn full join main_ctrlinfo ci on ci.id = mn.id " +
-              "where mn.parent_id = {0} order by mn.name", res);
-          break;
-        default:
-          break;
-      }
-
+      string Sql = @"
+SELECT mn.id,
+       mn.""name"",
+       mn.parent_id,
+       mn.light        AS IsLight,
+       mn.letit,
+       mn.longit,
+       mn.""comments"",
+       mn.active, 
+       mi.ip_address   AS Ip,
+       mi.phone_num    AS Phone,
+       c.current_time  AS Date,
+       c.body          AS Body,
+       mi.unit_type_id::smallint AS UType        
+FROM main_nodes mn
+LEFT JOIN main_ctrlinfo mi ON mn.id = mi.id
+LEFT JOIN LATERAL (
+    SELECT c2.id
+    FROM main_ctrlcurrent c2
+    WHERE c2.ctrl_id = mn.id
+    ORDER BY c2.current_time DESC
+    LIMIT 1
+) last ON TRUE
+LEFT JOIN main_ctrlcurrent c ON c.id = last.id
+WHERE mn.node_kind_id = 3 AND mn.parent_id = @parent_id;";
+      
       var con_ip = new NpgsqlConnection(this.__connection);
       var cmd_ip = new NpgsqlCommand(sql_ip, con_ip);
-      con_ip.Open();
-      var dr_ip = cmd_ip.ExecuteReader();
-      Dictionary<int, ItemIp> dlst = new Dictionary<int, ItemIp>();
-
-      while (dr_ip.Read())
+        var listNode = con_ip.Query<ItemIp>(Sql, new { parent_id = res });
+      List<ListViewItem> lstRes= new List<ListViewItem>();
+      foreach (var item in listNode)
       {
-        int id = (int)dr_ip["id"];
-        string name = (string)dr_ip["name"];
-        string ip;
-        string phone;
-        int uType;
-        int active;
-        int isLight;
-        string comment;
-        string meters;
-        int rs_stat;
-        double longit = -1;
-        double letit = -1;
-        if (dr_ip["ip_address"].GetType() == typeof(DBNull))
-          ip = "---";
-        else
-        ip = (string)dr_ip["ip_address"];
-        if (dr_ip["phone_num"].GetType() == typeof(DBNull))
-          phone = "---";
-        else
-        phone = (string)dr_ip["phone_num"];
-        if (dr_ip["unit_type_id"].GetType() == typeof(DBNull))
-          uType = 0;
-        else
-          uType = (int)dr_ip["unit_type_id"];
-
-        if (dr_ip["active"].GetType() == typeof(DBNull))
-          active = 0;
-        else
-          active = (int)dr_ip["active"];
-        if (dr_ip["light"].GetType() == typeof(DBNull))
-          isLight = 0;
-        else
-          isLight = (int)dr_ip["light"];
-        if (dr_ip["comments"].GetType() == typeof(DBNull))
-          comment = "";
-        else
-          comment = (string)dr_ip["comments"];
-        meters = "Н/Д";
-        if (dr_ip["rs_stat"].GetType() == typeof(DBNull))
-          rs_stat = 0;
-        else
-          rs_stat = (int)dr_ip["rs_stat"];
-       
-        //string meter_factory = "Н/Д";
-        if (dr_ip["meters"] != null)
-        {
-          if (dr_ip["meters"].GetType() != typeof(DBNull))
-          {
-            meters = (string)dr_ip["meters"];
-          }
-        }
-        if (dr_ip["longit"].GetType() != typeof(DBNull))
-          longit = Convert.ToDouble(dr_ip["longit"]);
-        //longit = (double)dr_ip["longit"];
-        if (dr_ip["letit"].GetType() != typeof(DBNull))
-          longit = Convert.ToDouble(dr_ip["letit"]);
-        //letit = (double)dr_ip["letit"];
-        //if (dr_ip["meter_type"].GetType() != typeof(DBNull))
-        //{
-        //  meter_factory = (string)dr_ip["meter_factory"];
-        //}
-        ItemIp itemIp = new ItemIp()
-        {
-          Id = id,
-          Ip = ip,
-          Name = name,
-          IsTrue = false,
-          Phone = phone,
-          UType = (byte)uType,
-          IdMessage = -1,
-          IsMsgTrue = false,
-          Date = dt,
-          Active = active,
-          IsLight = isLight,
-          Comments = comment,
-          Meters = meters,
-          Rs_Stat = rs_stat,
-          longit=longit,
-          letit=letit
-          //MeterFactory=meter_factory
-
-        };
-        dlst.Add(id, itemIp);
-      }
-      dr_ip.Close();
-      if (list != null)
-      {
-        IAsyncResult result = list.BeginInvoke(new Action(() =>
-         {
-           list.Items.Clear();
-         }));
-        result.AsyncWaitHandle.WaitOne();
-      }
-
-      List<ListViewItem> lstRes = new List<ListViewItem>();
-      if (this.__super_user)
-      {
-        //LoadRapairDevices();
-      }
-      
-      foreach (var item in dlst)
-      {
-        sql_ip = string.Format("SELECT* FROM main_ctrlcurrent mc where mc.ctrl_id ={0} and mc.body <> '' order by mc.\"current_time\" desc limit 1",
-        //sql_ip = string.Format("SELECT* FROM main_ctrlcurrent mc where mc.ctrl_id ={0} and mc.\"current_time\" >'{1}' ORDER BY mc.\"current_time\" DESC",
-          item.Key);//, dt.ToString("yyyy-MM-dd"));
-                    //sql_ip = string.Format("SELECT* FROM main_ctrlcurrent mc where mc.ctrl_id ={0} order by mc.\"current_time\" desc",
-                    //sql_ip = string.Format("SELECT* FROM main_ctrlcurrent mc where mc.ctrl_id ={0} and mc.\"current_time\" >'{1}' ORDER BY mc.\"current_time\" DESC",
-                    //item.Key);//, dt.ToString("yyyy-MM-dd"));
-        cmd_ip = new NpgsqlCommand(sql_ip, con_ip);
-        dr_ip = cmd_ip.ExecuteReader();
-
         ListViewItem it = new ListViewItem(DateTime.MinValue.ToString("dd.MM.yy HH:mm:ss"));
         //it.SubItems.Add(item.Value.Name);
 
-        string[] aTp = item.Value.Name.Split(',');
+        string[] aTp = item.Name.Split(',');
         string tp = aTp.Length == 3 ? aTp[2].Trim() : "---";
         it.SubItems.Add(string.Format("{0}({1})", aTp[0], aTp[1].Trim()));
-        
+
         it.SubItems.Add(tp);
-        it.SubItems.Add(item.Value.Ip);
-        if (item.Value.Phone.StartsWith("---"))
-          item.Value.Phone = "нет информ...";
-        it.SubItems.Add(item.Value.Phone);
-        
-        
-        
-        if (dr_ip.Read())
+        it.SubItems.Add(item.Ip);
+        if (item.Phone.StartsWith("---"))
+          item.Phone = "нет информ...";
+        it.SubItems.Add(item.Phone);
+        if (!string.IsNullOrEmpty(item.Body))
         {
           UlcCfg uc = new UlcCfg();
-          if (uc.GetExtarctRvpConfig((string)dr_ip[2]))
-          {
-            item.Value.UlcConfig = uc;
-          }
+          if (uc.GetExtarctRvpConfig(item.Body))
+            item.UlcConfig = uc;
           string utype = "неизвестно";
-          if (uc.VER == "I16O2A2-LDC-3-FOTA" || uc.VER == "I16O2A2-LDC-3-FOTA-BT")
-          {
+          if (item.UType == 0)
             utype = "РВП-18";
-            item.Value.UType = 0;
-          }
-          else if (uc.VER == "I4O1A1-LDC-3-FOTA-DM" || uc.VER == "I4O1A1-LDC-3-FOTA")
-          {
-            item.Value.UType = 1;
+          else if (item.UType==1)
             utype = "ULC-2";
-          }
-
-          else if (uc.VER == "I3O2A1-LEM-4-FOTA-prIM" || uc.VER == "I1O1A1-LEM-4-FOTA") {
+          else if (item.UType==2)
             utype = "ULC-3-Lite";
-            item.Value.UType = 2;
-          }
-            
           it.SubItems.Add(utype);
-          DateTime dtRecord = (DateTime)dr_ip[1];
-          it.SubItems[0].Text = dtRecord.ToString("dd.MM.yy HH:mm:ss");
-          item.Value.IdMessage = (int)dr_ip[0];
-          item.Value.Date = dtRecord;//(DateTime)dr_ip[1];
-          item.Value.MsgConfig = new DataMsg() { Message = (string)dr_ip[2], Date = item.Value.Date };
-          if (dt.Year == dtRecord.Year && dt.Month == dtRecord.Month && dt.Day == dtRecord.Day)
+          it.SubItems[0].Text = item.Date.ToString("dd.MM.yy HH:mm:ss");
+          item.MsgConfig = new DataMsg() { Message = item.Body, Date = item.Date };
+          if (dt.Year == item.Date.Year && dt.Month == item.Date.Month && dt.Day == item.Date.Day)
           {
             if (uc.CDOUT > 0)
             {
               it.ImageIndex = 25;
             }
-            else {
+            else
+            {
               it.ImageIndex = 0;
             }
-            item.Value.IsTrue = true;
-            item.Value.IsMsgTrue = true;
-            
+            item.IsTrue = true;
+            item.IsMsgTrue = true;
+
             ++this.__isTrue;
           }
           else
           {
-            item.Value.IsTrue = false;
-            item.Value.IsMsgTrue = false;
+            item.IsTrue = false;
+            item.IsMsgTrue = false;
             it.ImageIndex = 21;
             it.UseItemStyleForSubItems = false;
             it.SubItems[0].ForeColor = Color.Brown;
             ++this.__notTrue;
           }
-
-          
-          it.Tag = item.Value;
-
+          it.Tag = item;
           ListViewItem.ListViewSubItem sver = it.SubItems.Add(uc.SVERS);
-          //if (!string.IsNullOrEmpty(uc.SVERS))
-          //{
-          //  if (item.Value.UType == 1)
-          //  {
-          //    if (!uc.SVERS.StartsWith("1.7.9") && !uc.SVERS.StartsWith("1.7.10"))
-          //    {
-          //      it.UseItemStyleForSubItems = false;
-          //      sver.ForeColor = Color.Red;
-          //    }
-          //  }
-          //}
           int signal = 0;
           signal = ((-113 + (uc.SIGNAL) * 2));
           ListViewItem.ListViewSubItem sit = it.SubItems.Add(string.Format("{0} dBm", signal));
           if (signal < -100)
           {
-            if (item.Value.IsTrue)
+            if (item.IsTrue)
               //it.ImageIndex = 10;
-            it.UseItemStyleForSubItems = false;
+              it.UseItemStyleForSubItems = false;
             __net_isTrue++;
             sit.ForeColor = Color.Red;
           }
@@ -1328,7 +1226,7 @@ namespace InterUlc.Db
           it.SubItems.Add(ss != null ? ((DateTime)ss).ToString("dd-MM-yyyy HH:mm:ss") : "----");
 
           string lvl = Log.ParceLevel(uc.LOGSLVL);
-          if (item.Value.UType == 1 || item.Value.UType==2)
+          if (item.UType == 1 || item.UType == 2)
           {
             it.SubItems.Add(lvl);
           }
@@ -1353,7 +1251,8 @@ namespace InterUlc.Db
             }
             it.SubItems.Add(it_core);
           }
-          else if (item.Value.UType == 0) {
+          else if (item.UType == 0)
+          {
             it.SubItems.Add("2G");
           }
           else
@@ -1365,43 +1264,28 @@ namespace InterUlc.Db
             it.UseItemStyleForSubItems = false;
             long emai;
             bool bp = long.TryParse(uc.IMEI, out emai);
-            /*Поиск отремонтированных контроллеров
-             * if (FindRepairDevice(item.Value)) {
-              it.UseItemStyleForSubItems = false;
-              item.Value.HasRepeir = true;
-             
-              //it.SubItems[1].BackColor = Color.Yellow;
-              //it.SubItems[1].ForeColor = Color.Brown;
-              it.SubItems[1].Font = new Font(it.SubItems[1].Font, FontStyle.Bold);
-            }*/
-            //GetIMAIChanged(item.Key, emai);
             try
             {
               string imei = uc.IMEI.TrimEnd(new char[] { '\r', '\n' });
-              //if (uc.VER.StartsWith("I3O2A1-LEM-4-FOTA")) {
-                it.SubItems.Add(imei);
-              //}
-              //else
-              //it.SubItems.Add(imei.Substring(uc.IMEI.Length - 7, uc.IMEI.Length - 8));
+              it.SubItems.Add(imei);
             }
-            catch {
+            catch
+            {
               it.SubItems.Add("---");
             }
           }
           else
             it.SubItems.Add("----");
           it.SubItems.Add(uc.RAS.ToString());
-          
-          if (item.Value.UType == 1)
+
+          if (item.UType == 1 || item.UType == 2)
           {
-            if (item.Value.Rs_Stat == 0)
+            if (item.Rs_Stat == 0)
             {
               it.SubItems.Add("X");
-              //it.UseItemStyleForSubItems = false;
-              //sbItem.BackColor = Color.LightGray;
-              //sbItem.ForeColor = Color.Gray;
             }
-            else {
+            else
+            {
               it.SubItems.Add((uc.CDIN >> 7).ToString());
             }
           }
@@ -1409,42 +1293,34 @@ namespace InterUlc.Db
           {
             it.SubItems.Add("X");
           }
-          if (item.Value.UlcConfig != null)
-            it.SubItems.Add(((double)(item.Value.UlcConfig.TRAFC / 1024)).ToString() + " KB");
-          it.SubItems.Add(item.Value.Active.ToString());
+          if (item.UlcConfig != null)
+            it.SubItems.Add(((double)(item.UlcConfig.TRAFC / 1024)).ToString() + " KB");
+          it.SubItems.Add(item.Active.ToString());
 
           ListViewItem.ListViewSubItem sbI = it.SubItems.Add("\U0001F535");
           if (uc.CDOUT > 0)
           {
             it.UseItemStyleForSubItems = false;
 
-            //sbItem.BackColor = Color.LightGray;
             sbI.ForeColor = Color.DarkOrange;
           }
           else
           {
             it.UseItemStyleForSubItems = false;
-            //sbItem.BackColor = Color.LightGray;
             sbI.ForeColor = Color.DarkGray;
           }
-          //it.SubItems.Add(item.Value.IsLight.ToString());
-          it.SubItems.Add(item.Value.Comments);
-          if (item.Value.Active == 0)
+          it.SubItems.Add(item.Comments);
+          if (item.Active == 0)
           {
             SetColorRow(it, Color.LightGray);
           }
-          /*it.SubItems.Add("---");
-          it.SubItems.Add("---");
-          it.SubItems.Add(item.Value.Meters);*/
-
         }
         else
         {
-          item.Value.IsTrue = false;
-          item.Value.IsMsgTrue = false;
+          item.IsTrue = false;
+          item.IsMsgTrue = false;
           it.ImageIndex = 15;
-          it.Tag = item.Value;
-          //it.SubItems.Add("----");
+          it.Tag = item;
           it.SubItems.Add("----");
           it.SubItems.Add("----");
           it.SubItems.Add("----");
@@ -1452,12 +1328,11 @@ namespace InterUlc.Db
           it.SubItems.Add("----");
           it.SubItems.Add("----");
           it.SubItems.Add("----");
-          it.SubItems.Add(item.Value.Rs_Stat.ToString());
+          it.SubItems.Add(item.Rs_Stat.ToString());
           it.SubItems.Add("----");
-          it.SubItems.Add(item.Value.Active.ToString());
-          it.SubItems.Add("---");// item.Value.IsLight.ToString());
-          it.SubItems.Add(item.Value.Comments);
-          if (item.Value.Active == 0)
+          it.SubItems.Add(item.Active.ToString());
+          it.SubItems.Add(item.Comments);
+          if (item.Active == 0)
           {
             SetColorRow(it, Color.LightGray);
           }
@@ -1465,56 +1340,11 @@ namespace InterUlc.Db
           {
             SetColorRow(it, Color.Red);
           }
-          //it.SubItems.Add("---");
-          //it.SubItems.Add("---");
-          //it.SubItems.Add(item.Value.Meters);
-
-          /*foreach (ListViewItem.ListViewSubItem itNotTrue in it.SubItems)
-          {
-            it.UseItemStyleForSubItems = false;
-            itNotTrue.ForeColor = Color.Red;
-          }*/
-          ++this.__notTrue;
         }
-        ++__num;
-        dr_ip.Close();
-       
         lstRes.Add(it);
-        /*if (list != null)
-        {
-          
-          list.BeginInvoke(new Action(() =>
-          {
-            list.Items.Add(it);
-          }));//
-        }*/
+        
       }
-      
-      con_ip.Close();
-      if (list != null)
-      {
-        IAsyncResult result = list.BeginInvoke(new Action(() =>
-         {
-           const string sql = @"UPDATE main_ctrlinfo SET unit_type_id = @unit_type_id WHERE id = @id";
-
-           con_ip = new NpgsqlConnection(this.__connection);
-           con_ip.Open();
-
-           foreach (var item in lstRes)
-           {
-             list.Items.Add(item);
-             ItemIp itemIp = (ItemIp)item.Tag;
-
-             cmd_ip = new NpgsqlCommand(sql, con_ip);
-             cmd_ip.Parameters.AddWithValue("unit_type_id", (int)itemIp.UType);
-             cmd_ip.Parameters.AddWithValue("id", itemIp.Id);
-
-             int resu=cmd_ip.ExecuteNonQuery();
-           }
-           list.Visible = true;
-         }));
-        result.AsyncWaitHandle.WaitOne();
-      }
+      return lstRes;
     }
 
     //void GetIMAIChanged(int id, long imei)
@@ -1538,38 +1368,64 @@ namespace InterUlc.Db
     //}
 
 
-    void SetColorRow(ListViewItem it, Color color) {
+    void SetColorRow(ListViewItem it, Color color)
+    {
       foreach (ListViewItem.ListViewSubItem itNotTrue in it.SubItems)
       {
         it.UseItemStyleForSubItems = false;
         itNotTrue.ForeColor = color;
       }
     }
-    
+
     public void ViewRes(ListView list, int res, DateTime dt, EnumViewDevType enmDevType, string nameRes)
     {
-
-      SimpleWaitForm siform = new SimpleWaitForm();
-      siform.RunAction(new Action(() =>
+      List<ListViewItem> listViewItems = null;
+      using (var siform = new SimpleWaitForm())
       {
-        //list.BeginInvoke(new Action(()=> {
-        //  list.Visible = false;        }));
-        
-        siform.SetLabelText(string.Format("Запрашиваю данные: {0}", nameRes));
-        _ViewRes(list, res, dt, enmDevType);
-        siform.DialogResult = DialogResult.OK;
-        //list.BeginInvoke(new Action(() => {
-        //  list.Visible = true;
+        siform.RunAction(() =>
+        {
+          siform.SetLabelText($"Запрашиваю данные: {nameRes}");
+          listViewItems = _ViewRes(/*list,*/ res, dt, enmDevType);
+          //Task.Delay(500).Wait();
+          if (listViewItems != null && list != null)
+          {
+            if (list.InvokeRequired)
+              list.Invoke(new Action(() => ApplyItems(list, listViewItems)));
+            else
+              ApplyItems(list, listViewItems);
+          }
+          siform.DialogResult = DialogResult.OK;
+        });
+        siform.ShowDialog();
+      }
 
-        //}));
-      }));
-      siform.ShowDialog();
-      if (this.UpdateListViewItems != null)
-        this.UpdateListViewItems();
+     
+
+      UpdateListViewItems?.Invoke();
     }
 
-
-    bool InsertRecordInDb(List<OrmDbCurrent> lstOrmCurrent, int deviceType) {
+    private static void ApplyItems(ListView list, List<ListViewItem> items)
+    {
+      //var oldSorting = list.Sorting;
+      //list.Sorting = SortOrder.None;
+      if (list is ListViewMenuHeaderControl custom)
+      {
+        custom.BeginBulkUpdate();
+        try
+        {
+          custom.Items.Clear();
+          custom.Items.AddRange(items.ToArray());
+        }
+        finally
+        {
+          //custom.Sorting = oldSorting;
+          custom.EndBulkUpdate();
+        }
+        return;
+      }
+    }
+      bool InsertRecordInDb(List<OrmDbCurrent> lstOrmCurrent, int deviceType)
+    {
       try
       {
         var dbFactory = new ServiceStack.OrmLite.OrmLiteConnectionFactory(
@@ -1580,7 +1436,7 @@ namespace InterUlc.Db
           {
             if (!string.IsNullOrEmpty(item.body))
             {
-              
+
               OrmDbConfig ormDataConfig = new OrmDbConfig();
               bool res = ormDataConfig.GetExtarctRvpConfig(item.body);
               if (res)
@@ -1651,63 +1507,98 @@ namespace InterUlc.Db
     }
 
 
-    public void InsertArrayRecordInDb(List<ItemCallBack> lstItemCB,string full_path)
+    public void InsertArrayRecordInDb(List<ItemCallBack> lstItemCB, string full_path)
     {
-      int idCurrent = -1;
-      int idData = -1;
-      var dbFactory = new ServiceStack.OrmLite.OrmLiteConnectionFactory(
-          __connection, PostgreSqlDialect.Provider);
-      using (var db = dbFactory.Open())
+      //var conn = new NpgsqlConnection(__connection);
+      List<OrmDbCurrent> ormDbCurrents = new List<OrmDbCurrent>();
+      foreach (var item in lstItemCB)
       {
-        foreach (var item in lstItemCB)
+        if (item.ItmIp.IsTrue)
         {
-
-          ItemIp itip = item.ItmIp;
-          if (itip.IsTrue)
-          {
-            OrmDbConfig ormDataConfig = new OrmDbConfig();
-            bool res = ormDataConfig.GetExtarctRvpConfig(itip.MsgConfig.Message);
-            if (res)
-            {
-              try
-              {
-                CheckForRecordInDb(itip.Id, out idCurrent, out idData);
-                if (idCurrent > -1)
-                {
-
-                  int xx = db.Update<OrmDbCurrent>(new OrmDbCurrent[] { new OrmDbCurrent()
-                { id= idCurrent,  ctrl_id= itip.Id, body= itip.MsgConfig.Message, current_time=DateTime.Now } });
-                  ormDataConfig.id = idData;
-                  ormDataConfig.ctrl_id = itip.Id;
-                  ormDataConfig.current_time = DateTime.Now;
-                  ormDataConfig.DeviceType = itip.UType;
-                  if (ormDataConfig.DeviceType == 1)
-                  {
-                    CheckDeviceIMEI(db, new List<OrmDbConfig>(){ ormDataConfig });//,full_path, itip.Name);
-                  }
-                  xx = db.Update<OrmDbConfig>(new OrmDbConfig[] { ormDataConfig });
-                }
-                else
-                {
-                  db.Insert<OrmDbCurrent>(new OrmDbCurrent[] { new OrmDbCurrent()
-                { ctrl_id=itip.Id, body= itip.MsgConfig.Message, current_time=DateTime.Now } });
-                  ormDataConfig.ctrl_id = itip.Id;
-                  ormDataConfig.current_time = DateTime.Now;
-                  ormDataConfig.DeviceType = itip.UType;
-                  if (ormDataConfig.DeviceType == 1)
-                  {
-                    CheckDeviceIMEI(db, new List<OrmDbConfig>() { ormDataConfig });//,full_path, itip.Name);
-                  }
-                  db.Insert<OrmDbConfig>(new OrmDbConfig[] { ormDataConfig });
-                }
-              }
-              catch
-              {
-              }
-            }
-          }
+          ormDbCurrents.Add(new OrmDbCurrent() { ctrl_id = item.ItmIp.Id, body = item.ItmIp.MsgConfig.Message, current_time = DateTime.Now });
         }
       }
+      using (var conn = new NpgsqlConnection(__connection))
+      {
+        conn.Open();
+        
+        
+        using (var writer = conn.BeginBinaryImport(
+          @"COPY main_ctrlcurrent (ctrl_id, body, ""current_time"") FROM STDIN (FORMAT BINARY)"))
+        {
+          foreach (var r in ormDbCurrents)
+          {
+            writer.StartRow();
+            writer.Write(r.ctrl_id, NpgsqlDbType.Integer);
+            writer.Write(r.body, NpgsqlDbType.Text);
+            writer.Write(r.current_time, NpgsqlDbType.Timestamp);
+          }
+          writer.Complete();
+        }
+      }
+      //int idCurrent = -1;
+      //int idData = -1;
+      //var dbFactory = new ServiceStack.OrmLite.OrmLiteConnectionFactory(
+      //    __connection, PostgreSqlDialect.Provider);
+
+      //foreach (var item in lstItemCB)
+      //{
+      //  if (item.ItmIp.IsTrue)
+      //  {
+      //    ormDbCurrents.Add(new OrmDbCurrent() { ctrl_id = item.ItmIp.Id, body = item.ItmIp.Body, current_time=DateTime.Now });
+      //  }
+      //}
+      //using (var db = dbFactory.Open())
+      //{
+      //  foreach (var item in lstItemCB)
+      //  {
+
+      //    ItemIp itip = item.ItmIp;
+      //    if (itip.IsTrue)
+      //    {
+      //      OrmDbConfig ormDataConfig = new OrmDbConfig();
+      //      bool res = ormDataConfig.GetExtarctRvpConfig(itip.MsgConfig.Message);
+      //      if (res)
+      //      {
+      //        try
+      //        {
+      //          CheckForRecordInDb(itip.Id, out idCurrent, out idData);
+      //          if (idCurrent > -1)
+      //          {
+
+      //            //int xx = db.Update<OrmDbCurrent>(new OrmDbCurrent[] { new OrmDbCurrent()
+      //          //{ id= idCurrent,  ctrl_id= itip.Id, body= itip.MsgConfig.Message, current_time=DateTime.Now } });
+      //            ormDataConfig.id = idData;
+      //            ormDataConfig.ctrl_id = itip.Id;
+      //            ormDataConfig.current_time = DateTime.Now;
+      //            ormDataConfig.DeviceType = itip.UType;
+      //            if (ormDataConfig.DeviceType == 1)
+      //            {
+      //              CheckDeviceIMEI(db, new List<OrmDbConfig>() { ormDataConfig });//,full_path, itip.Name);
+      //            }
+      //            int xx = db.Update<OrmDbConfig>(new OrmDbConfig[] { ormDataConfig });
+      //          }
+      //          else
+      //          {
+      //          //  db.Insert<OrmDbCurrent>(new OrmDbCurrent[] { new OrmDbCurrent()
+      //          //{ ctrl_id=itip.Id, body= itip.MsgConfig.Message, current_time=DateTime.Now } });
+      //            ormDataConfig.ctrl_id = itip.Id;
+      //            ormDataConfig.current_time = DateTime.Now;
+      //            ormDataConfig.DeviceType = itip.UType;
+      //            if (ormDataConfig.DeviceType == 1)
+      //            {
+       //             CheckDeviceIMEI(db, new List<OrmDbConfig>() { ormDataConfig });//,full_path, itip.Name);
+      //            }
+      //            db.Insert<OrmDbConfig>(new OrmDbConfig[] { ormDataConfig });
+      //          }
+      //        }
+      //        catch
+      //        {
+      //        }
+      //      }
+      //}
+      //}
+      //}
     }
 
     //public string GetDbObjectPath(int id, IDbConnection connection)
@@ -1925,8 +1816,8 @@ namespace InterUlc.Db
     public bool InsertCurrentRecord(int ctrl_id, DateTime dt, string message, int deviceType, string node_full_path, string item_name)
     {
 
-      int idCurrent = -1;
-      int idData = -1;
+      //int idCurrent = -1;
+      //int idData = -1;
       var dbFactory = new ServiceStack.OrmLite.OrmLiteConnectionFactory(
          __connection, PostgreSqlDialect.Provider);
       using (var db = dbFactory.Open())
@@ -1937,38 +1828,38 @@ namespace InterUlc.Db
           bool res = ormDataConfig.GetExtarctRvpConfig(message);
           if (res)
           {
-            CheckForRecordInDb(ctrl_id, out idCurrent, out idData);
+            //CheckForRecordInDb(ctrl_id, out idCurrent, out idData);
 
-            if (idCurrent > -1)
-            {
-              int xx = db.Update<OrmDbCurrent>(new OrmDbCurrent[] { new OrmDbCurrent()
-                { id= idCurrent,  ctrl_id= ctrl_id, body= message, current_time=DateTime.Now } });
-              ormDataConfig.id = idData;
-              ormDataConfig.ctrl_id = ctrl_id;
-              ormDataConfig.current_time = DateTime.Now;
-              ormDataConfig.DeviceType = deviceType;
-              if (ormDataConfig.DeviceType == 1)
-              {
-                CheckDeviceIMEI(db, new List<OrmDbConfig>() { ormDataConfig });//,full_path, itip.Name);//CheckDeviceIMEI(db, ormDataConfig, node_full_path, item_name);
-              }
-              xx = db.Update<OrmDbConfig>(new OrmDbConfig[] { ormDataConfig });
-              return true;
-            }
-            else
-            {
+            //if (idCurrent > -1)
+            //{
+            //  int xx = db.Update<OrmDbCurrent>(new OrmDbCurrent[] { new OrmDbCurrent()
+            //    { id= idCurrent,  ctrl_id= ctrl_id, body= message, current_time=DateTime.Now } });
+            //  ormDataConfig.id = idData;
+            //  ormDataConfig.ctrl_id = ctrl_id;
+            //  ormDataConfig.current_time = DateTime.Now;
+            //  ormDataConfig.DeviceType = deviceType;
+            //  if (ormDataConfig.DeviceType == 1)
+            //  {
+            //    CheckDeviceIMEI(db, new List<OrmDbConfig>() { ormDataConfig });//,full_path, itip.Name);//CheckDeviceIMEI(db, ormDataConfig, node_full_path, item_name);
+            //  }
+            //  xx = db.Update<OrmDbConfig>(new OrmDbConfig[] { ormDataConfig });
+            //  return true;
+            //}
+            //else
+            //{
               db.Insert<OrmDbCurrent>(new OrmDbCurrent[] { new OrmDbCurrent()
                 { ctrl_id= ctrl_id, body= message, current_time=DateTime.Now } });
-              ormDataConfig.ctrl_id = ctrl_id;
-              ormDataConfig.current_time = DateTime.Now;
-              ormDataConfig.DeviceType = deviceType;
-              if (ormDataConfig.DeviceType == 1)
-              {
-                CheckDeviceIMEI(db, new List<OrmDbConfig>() { ormDataConfig });//,full_path, itip.Name);
-              }
-              db.Insert<OrmDbConfig>(new OrmDbConfig[] { ormDataConfig });
+              //ormDataConfig.ctrl_id = ctrl_id;
+              //ormDataConfig.current_time = DateTime.Now;
+              //ormDataConfig.DeviceType = deviceType;
+              //if (ormDataConfig.DeviceType > 0)
+              //{
+              //  CheckDeviceIMEI(db, new List<OrmDbConfig>() { ormDataConfig });//,full_path, itip.Name);
+              //}
+              //db.Insert<OrmDbConfig>(new OrmDbConfig[] { ormDataConfig });
               return true;
             }
-          }
+          //}
           else
           {
             return false;
@@ -1984,11 +1875,11 @@ namespace InterUlc.Db
 
     public Dictionary<DateTime, List<UlcEvent>> DbReadEvent(int id, DateTime from, DateTime to)
     {
-      
-        //select * from main_ctrlevent mc where mc.ctrl_id =13593 and date(mc.event_time) = '2021-11-19'
-        //between '2021-12-13' and '2021-12-14'
-        string sql_ip = string.Format("select * from main_ctrlevent mc where mc.ctrl_id ={0} and mc.event_time > '{1}' and mc.event_time < '{2}' order by mc.id ",
-        id, from.ToString("yyyy-MM-dd"),to.ToString("yyyy-MM-dd"));
+
+      //select * from main_ctrlevent mc where mc.ctrl_id =13593 and date(mc.event_time) = '2021-11-19'
+      //between '2021-12-13' and '2021-12-14'
+      string sql_ip = string.Format("select * from main_ctrlevent mc where mc.ctrl_id ={0} and mc.event_time > '{1}' and mc.event_time < '{2}' order by mc.id ",
+      id, from.ToString("yyyy-MM-dd"), to.ToString("yyyy-MM-dd"));
       var con_ip = new NpgsqlConnection(this.__connection);
       var cmd_ip = new NpgsqlCommand(sql_ip, con_ip);
       Dictionary<DateTime, List<UlcEvent>> devt = null;
@@ -2009,9 +1900,9 @@ namespace InterUlc.Db
             DateTime dtl = new DateTime(dt.Year, dt.Month, dt.Day);
             int event_level = (int)dr_ip["event_level"];
             LOG_LVL lOG_LVL = (LOG_LVL)event_level;
-            int event_type=(int)dr_ip["event_type"];
+            int event_type = (int)dr_ip["event_type"];
             int event_value = (int)dr_ip["event_value"];
-            string evt=Log.ConvertToString(new Log() { event_type = (byte)event_type, event_value = (ushort)event_value, event_level= lOG_LVL });
+            string evt = Log.ConvertToString(new Log() { event_type = (byte)event_type, event_value = (ushort)event_value, event_level = lOG_LVL });
             //string evt = (string)dr_ip[6];
             if (!devt.ContainsKey(dtl))
             {
@@ -2029,9 +1920,11 @@ namespace InterUlc.Db
         }
         dr_ip.Close();
       }
-      catch {
+      catch
+      {
       }
-      finally {
+      finally
+      {
         if (con_ip.State == System.Data.ConnectionState.Open)
           con_ip.Close();
 
@@ -2039,7 +1932,8 @@ namespace InterUlc.Db
       return devt;
     }
 
-    Dictionary<int, List<int>> TTTT() {
+    Dictionary<int, List<int>> TTTT()
+    {
       Dictionary<int, List<int>> iNode = new Dictionary<int, List<int>>();
       string[] sRnode = this.__ulcUser.NodesString.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
       foreach (var si in sRnode)
@@ -2061,12 +1955,14 @@ namespace InterUlc.Db
       return iNode;
     }
 
-    public void FillTreeByUser(TreeView tree) {
+    public void FillTreeByUser(TreeView tree)
+    {
       if (this.__super_user)
       {
         ReadDataBaseFull(tree);
       }
-      else {
+      else
+      {
         ReadDataBaseUser(tree);
       }
     }
@@ -2121,9 +2017,9 @@ namespace InterUlc.Db
         dr_fes.Close();
         con_fes.Close();
       }
-      catch 
+      catch
       {
-        
+
       }
       finally
       {
@@ -2172,12 +2068,22 @@ namespace InterUlc.Db
           var cmd_res = new NpgsqlCommand(sql_res, con_res);
           var dr_res = cmd_res.ExecuteReader();
 
-          int zz = tree.Nodes.Add(new UNode() { IsView = false, Id = (int)dr_fes[0], Name = (string)dr_fes[1],
-            Text = (string)dr_fes[1] });
+          int zz = tree.Nodes.Add(new UNode()
+          {
+            IsView = false,
+            Id = (int)dr_fes[0],
+            Name = (string)dr_fes[1],
+            Text = (string)dr_fes[1]
+          });
           while (dr_res.Read())
           {
-            tree.Nodes[zz].Nodes.Add(new UNode() { IsView = true, Id = (int)dr_res[0],
-              Name = (string)dr_res[1], Text = (string)dr_res[1] });
+            tree.Nodes[zz].Nodes.Add(new UNode()
+            {
+              IsView = true,
+              Id = (int)dr_res[0],
+              Name = (string)dr_res[1],
+              Text = (string)dr_res[1]
+            });
           }
         }
         dr_fes.Close();
@@ -2216,7 +2122,7 @@ namespace InterUlc.Db
 
     public long AddNewResRecord(string name, string ipsddress, string phone,
       int node_kind__id, int parent_id, UTypeController type_controller, int active, int light, string comment, string full_path,
-      string meterMsg,float longit,float letit)
+      string meterMsg, float longit, float letit)
     {
       var dbFactory = new OrmLiteConnectionFactory(__connection, PostgreSqlDialect.Provider);
       using (var db = dbFactory.Open())
@@ -2231,8 +2137,8 @@ namespace InterUlc.Db
             light = light,
             node_kind_id = node_kind__id,
             parent_id = parent_id,
-             longit=longit,
-             letit=letit
+            longit = longit,
+            letit = letit
           }, selectIdentity: true);
           db.Insert<OrmDbInfo>(new OrmDbInfo()
           {
@@ -2248,10 +2154,10 @@ namespace InterUlc.Db
           //  Id = (int)iId,
           //  Tp = name
           //};
-          DbLogMsg dbLogMsg= GetDbObjectPath((int)iId, db, SqlTreeNodes.FullTree);
+          DbLogMsg dbLogMsg = GetDbObjectPath((int)iId, db, SqlTreeNodes.FullTree);
           //DbLogMsg.ParseNodePath(full_path, ref dbLogMsg);
           string msg = System.Text.Json.JsonSerializer.Serialize(dbLogMsg, typeof(DbLogMsg), DbLogMsg.GetSerializeOption());
-          LogsInsertEvent(EnLogEvt.ADD_ITEM, msg,(int)iId);
+          LogsInsertEvent(EnLogEvt.ADD_ITEM, msg, (int)iId);
           return iId;
         }
         catch
@@ -2301,18 +2207,19 @@ namespace InterUlc.Db
     public void DeleteTreeItem(int id, string message, EnLogEvt? enLogEvt, SqlTreeNodes sqlTreeNodes)
     {
       string sql = string.Empty;
-      DbLogMsg dbLogMsg=null;
+      DbLogMsg dbLogMsg = null;
       var consql = new NpgsqlConnection(this.__connection);
       consql.Open();
-      if (enLogEvt != null) {
+      if (enLogEvt != null)
+      {
         dbLogMsg = GetDbObjectPath(id, consql, sqlTreeNodes);
       }
-      
+
       sql = string.Format("DELETE FROM public.main_nodes WHERE id={0}", id);
       var cmd = new NpgsqlCommand(sql, consql);
       int rowf = cmd.ExecuteNonQuery();
       consql.Close();
-     
+
       if (enLogEvt != null)
       {
         //DbLogMsg dbLogMsg = new DbLogMsg()
@@ -2322,11 +2229,12 @@ namespace InterUlc.Db
 
         //DbLogMsg.ParseNodePath(message, ref dbLogMsg);
         string msg = System.Text.Json.JsonSerializer.Serialize(dbLogMsg, typeof(DbLogMsg), DbLogMsg.GetSerializeOption());
-        LogsInsertEvent(enLogEvt.Value, msg,(int)id);
+        LogsInsertEvent(enLogEvt.Value, msg, (int)id);
       }
     }
 
-    public JsonSerializerOptions GetJsonOption() {
+    public JsonSerializerOptions GetJsonOption()
+    {
       var options = new JsonSerializerOptions
       {
         Encoder = System.Text.Encodings.Web.JavaScriptEncoder.Create(UnicodeRanges.BasicLatin, UnicodeRanges.Cyrillic),
@@ -2429,7 +2337,7 @@ namespace InterUlc.Db
         }
         return false;
       }
-      catch 
+      catch
       {
         return false;
       }
@@ -2443,7 +2351,8 @@ namespace InterUlc.Db
 
     }
 
-    public void LogsInsertEvent(EnLogEvt enLogEvt, string message,int ctrl_id) {
+    public void LogsInsertEvent(EnLogEvt enLogEvt, string message, int ctrl_id)
+    {
       try
       {
         var dbFactory = new OrmLiteConnectionFactory(__connection, PostgreSqlDialect.Provider);
@@ -2460,7 +2369,7 @@ namespace InterUlc.Db
               message = message,
               log_event = en,
               host_from = __host.HostName,//Dns.GetHostEntry(Dns.GetHostName()).HostName,
-              ctrl_id=ctrl_id
+              ctrl_id = ctrl_id
             };
             db.Insert<OrmMainLogs>(mainLogs);
           }
@@ -2468,45 +2377,45 @@ namespace InterUlc.Db
       }
       catch
       {
-        
+
       }
     }
-  
 
-    public bool EditResRecord(DbItemEditor dbItemEditor,string node_full_path,string msgMeter,int parent_id
+
+    public bool EditResRecord(DbItemEditor dbItemEditor, string node_full_path, string msgMeter, int parent_id
       )//int id, string name, string ip, string phone, int utype,
-      //int active, int light, string comments)
+       //int active, int light, string comments)
     {
       var dbFactory = new OrmLiteConnectionFactory(__connection, PostgreSqlDialect.Provider);
       using (var db = dbFactory.Open())
       {
         //using (var bdb = db.BeginTransaction())
         //{
-          try
+        try
+        {
+          int result = db.Update<OrmDbNodes>(new OrmDbNodes()
           {
-            int result = db.Update<OrmDbNodes>(new OrmDbNodes()
-            {
-              id = dbItemEditor.Id,
-              name = dbItemEditor.Name,
-              active = dbItemEditor.IsActive,
-              light = dbItemEditor.IsLight,
-              comments = dbItemEditor.Comment,
-              parent_id=parent_id,
-               node_kind_id=3,
-                letit=dbItemEditor.letit,
-                longit=dbItemEditor.longit
-            });
-            
-            result = db.Update<OrmDbInfo>(new OrmDbInfo()
-            {
-              id = dbItemEditor.Id,
-               arm_id=1,
-              meters = msgMeter,
-              ip_address = dbItemEditor.Ip,
-              phone_num = dbItemEditor.Phone,
-              unit_type_id = dbItemEditor.UType,
-              rs_stat= dbItemEditor.rs_stat==1 ? 1:0
-            });
+            id = dbItemEditor.Id,
+            name = dbItemEditor.Name,
+            active = dbItemEditor.IsActive,
+            light = dbItemEditor.IsLight,
+            comments = dbItemEditor.Comment,
+            parent_id = parent_id,
+            node_kind_id = 3,
+            letit = dbItemEditor.letit,
+            longit = dbItemEditor.longit
+          });
+
+          result = db.Update<OrmDbInfo>(new OrmDbInfo()
+          {
+            id = dbItemEditor.Id,
+            arm_id = 1,
+            meters = msgMeter,
+            ip_address = dbItemEditor.Ip,
+            phone_num = dbItemEditor.Phone,
+            unit_type_id = dbItemEditor.UType,
+            rs_stat = dbItemEditor.rs_stat == 1 ? 1 : 0
+          });
           //DbLogMsg dbLogMsg = new DbLogMsg()
           //{
           //  Id = dbItemEditor.Id,
@@ -2516,17 +2425,17 @@ namespace InterUlc.Db
           DbLogMsg dbLogMsg = GetDbObjectPath(dbItemEditor.Id, db, SqlTreeNodes.FullTree);
           string msg = System.Text.Json.JsonSerializer.Serialize(dbLogMsg, typeof(DbLogMsg), DbLogMsg.GetSerializeOption());
           LogsInsertEvent(EnLogEvt.SETTING_CHANGE, msg, dbItemEditor.Id);
-        //}
+          //}
           //bdb.Commit();
           return true;
-          }
-          catch 
-          {
-            //bdb.Rollback();
-            return false;
-          }
+        }
+        catch
+        {
+          //bdb.Rollback();
+          return false;
+        }
         //}
-         
+
       }
 
       //  NpgsqlConnection consql = null;
@@ -2575,72 +2484,122 @@ namespace InterUlc.Db
 
     }
 
+    public List<ActiveNodeCurrentDto> GetActiveByUnitTypeAsync(CancellationToken ct = default)
+    {
+      Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;
+      string Sql = @"SELECT mn.id,
+       mn.parent_id,
+       c.current_time,
+       c.body,
+       (-113 + s.raw_signal * 2) AS signal,
+       mi.unit_type_id
+      FROM main_nodes mn
+      LEFT JOIN main_ctrlinfo mi ON mn.id = mi.id
+      LEFT JOIN LATERAL (
+          SELECT c2.id
+          FROM main_ctrlcurrent c2
+          WHERE c2.ctrl_id = mn.id
+          AND c2.current_time >= @from
+          AND c2.current_time < @to
+    ORDER BY c2.current_time DESC
+    LIMIT 1
+) last ON TRUE
+LEFT JOIN main_ctrlcurrent c ON c.id = last.id
+LEFT JOIN LATERAL (
+    SELECT substring(c.body FROM 'SIGNAL:(\d+)')::int AS raw_signal
+) s ON TRUE
+WHERE mn.active = 1 AND mn.node_kind_id = 3;";
+      var from = DateTime.Now.Date;
+      var to = from.AddDays(1); 
+      var cmd = new CommandDefinition(
+            Sql, new { from, to },
+            cancellationToken: ct);
+      var conn = new NpgsqlConnection(__connection);
 
-    public List<StatisticRes> GetStatisticFes(UNode unode) {
+
+      var rows = conn.Query<ActiveNodeCurrentDto>(cmd);
+      return rows.ToList();
+    }
+
+    public List<StatisticRes> GetStatisticFes(UNode unode)
+    {
+
+
+
       List<StatisticRes> statisticRes = null;
       try
       {
         statisticRes = new List<StatisticRes>();
-        string query_all = "SELECT count(*) FROM main_nodes mn right join main_ctrlinfo mc on mn.id = mc.id where mn.parent_id = {0} and mn.active=1";
-        string query_dev = "SELECT count(*) FROM main_nodes mn right join main_ctrlinfo mc on mn.id = mc.id where mn.parent_id = {0} and mn.active=1 and mc.unit_type_id {1} {2} ";
-        string query_net = "SELECT count(*) FROM main_nodes mn "+
-          "right JOIN main_ctrldata mc ON mn.id = mc.ctrl_id "+
-          "right join main_ctrlinfo mc2 on mc.ctrl_id = mc2.id where mc.\"current_time\" > '{0}' "+
-          "and mn.parent_id = {1} "+
-          "and mn.active = 1 "+
-          "and mc2.unit_type_id {2} {3}";
-        string query_rs = "SELECT count(*) FROM main_nodes mn " +
-          "right JOIN main_ctrldata mc ON mn.id = mc.ctrl_id " +
-          "right join main_ctrlinfo mc2 on mc.ctrl_id = mc2.id and mc2.rs_stat =1 where mc.\"current_time\" > '{0}' " +
-          "and mn.parent_id = {1} " +
-          "and mn.active = 1 " +
-          "and mc2.unit_type_id > 0 "+
-          "and (mc.cdin >>7)=0";
-        string query_bad_signal = "SELECT count(*) FROM main_nodes mn " +
-          "right JOIN main_ctrldata mc ON mn.id = mc.ctrl_id " +
-          "right join main_ctrlinfo mc2 on mc.ctrl_id = mc2.id where mc.\"current_time\" > '{0}' " +
-          "and mn.parent_id = {1} " +
-          "and mn.active = 1 " +
-          "and mc2.unit_type_id = {2} " +
-          "and(((-113 + (mc.signal) * 2)) < -100)";
+        //string query_all = "SELECT count(*) FROM main_nodes mn right join main_ctrlinfo mc on mn.id = mc.id where mn.parent_id = {0} and mn.active=1";
+        //string query_dev = "SELECT count(*) FROM main_nodes mn right join main_ctrlinfo mc on mn.id = mc.id where mn.parent_id = {0} and mn.active=1 and mc.unit_type_id {1} {2} ";
+        //string query_net = "SELECT count(*) FROM main_nodes mn " +
+        //  "right JOIN main_ctrldata mc ON mn.id = mc.ctrl_id " +
+        //  "right join main_ctrlinfo mc2 on mc.ctrl_id = mc2.id where mc.\"current_time\" > '{0}' " +
+        //  "and mn.parent_id = {1} " +
+        //  "and mn.active = 1 " +
+        //  "and mc2.unit_type_id {2} {3}";
+        //string query_rs = "SELECT count(*) FROM main_nodes mn " +
+        //  "right JOIN main_ctrldata mc ON mn.id = mc.ctrl_id " +
+        //  "right join main_ctrlinfo mc2 on mc.ctrl_id = mc2.id and mc2.rs_stat =1 where mc.\"current_time\" > '{0}' " +
+        //  "and mn.parent_id = {1} " +
+        //  "and mn.active = 1 " +
+        //  "and mc2.unit_type_id > 0 " +
+        //  "and (mc.cdin >>7)=0";
+        //string query_bad_signal = "SELECT count(*) FROM main_nodes mn " +
+        //  "right JOIN main_ctrldata mc ON mn.id = mc.ctrl_id " +
+        //  "right join main_ctrlinfo mc2 on mc.ctrl_id = mc2.id where mc.\"current_time\" > '{0}' " +
+        //  "and mn.parent_id = {1} " +
+        //  "and mn.active = 1 " +
+        //  "and mc2.unit_type_id = {2} " +
+        //  "and(((-113 + (mc.signal) * 2)) < -100)";
+        var archList = GetActiveByUnitTypeAsync();
+        //var dbFactory = new ServiceStack.OrmLite.OrmLiteConnectionFactory(__connection, PostgreSqlDialect.Provider);
+        //using (var db = dbFactory.Open())
+        //{
 
-        var dbFactory = new ServiceStack.OrmLite.OrmLiteConnectionFactory(__connection, PostgreSqlDialect.Provider);
-        using (var db = dbFactory.Open())
-        {
-         
           foreach (UNode item in unode.Nodes)
           {
+
             StatisticRes statRes = new StatisticRes();
             statRes.ResName = item.Text;
-            string qury = string.Format(query_all, item.Id);
-            long count=db.Scalar<long>(qury);
-            statRes.All = count;
-            qury = string.Format(query_dev, item.Id,"=",0);
-            count = db.Scalar<long>(qury);
-            statRes.AllRvp = count;
-            qury = string.Format(query_dev, item.Id,">", 0);
-            count = db.Scalar<long>(qury);
-            statRes.AllUlc = count;
-            qury = string.Format(query_net,DateTime.Now.ToString("yyyy-MM-dd"), item.Id,"=", 0);
-            count = db.Scalar<long>(qury);
-            statRes.AllRvpNet = count;
-            qury = string.Format(query_net, DateTime.Now.ToString("yyyy-MM-dd"), item.Id,">", 0);
-            count = db.Scalar<long>(qury);
-            statRes.AllUlcNet = count;
+            statRes.All = archList.Where(x => x.ParentId == item.Id).Count();
+            statRes.AllRvp = archList.Where(x => x.UnitTypeId == 0 && x.ParentId == item.Id).Count();
+            statRes.AllUlc = archList.Where(x => x.UnitTypeId >= 1 && x.ParentId == item.Id).Count();
+            statRes.AllRvpNet = archList.Where(x => x.CurrentTime != null && x.UnitTypeId == 0 && x.ParentId == item.Id).Count();
+            statRes.AllUlcNet = archList.Where(x => x.CurrentTime != null && x.UnitTypeId >= 1 && x.ParentId == item.Id).Count();
+            statRes.AllUlcRs = 0;
+            statRes.AllRvpBadSignal = archList.Where(x => x.Signal <= -100 && x.UnitTypeId == 0 && x.ParentId == item.Id).Count();
+            statRes.AllUlcBadSignal = archList.Where(x => x.Signal <= -100 && x.UnitTypeId >= 0 && x.ParentId == item.Id).Count();
+
+            //string qury = string.Format(query_all, item.Id);
+            //long count=db.Scalar<long>(qury);
+            //statRes.All = count;
+            //qury = string.Format(query_dev, item.Id,"=",0);
+            //count = db.Scalar<long>(qury);
+            //statRes.AllRvp = count;
+            //qury = string.Format(query_dev, item.Id,">", 0);
+            //count = db.Scalar<long>(qury);
+            //statRes.AllUlc = count;
+            //qury = string.Format(query_net,DateTime.Now.ToString("yyyy-MM-dd"), item.Id,"=", 0);
+            //count = db.Scalar<long>(qury);
+            //statRes.AllRvpNet = count;
+            //qury = string.Format(query_net, DateTime.Now.ToString("yyyy-MM-dd"), item.Id,">", 0);
+            //count = db.Scalar<long>(qury);
+            //statRes.AllUlcNet = count;
             //qury = string.Format(query_rs, DateTime.Now.ToString("yyyy-MM-dd"), item.Id);
             //count = db.Scalar<long>(qury);
-            statRes.AllUlcRs = 0;// count;
-            qury = string.Format(query_bad_signal, DateTime.Now.ToString("yyyy-MM-dd"), item.Id,0);
-            count = db.Scalar<long>(qury);
-            statRes.AllRvpBadSignal = count;
-            qury = string.Format(query_bad_signal, DateTime.Now.ToString("yyyy-MM-dd"), item.Id, 1);
-            count = db.Scalar<long>(qury);
-            statRes.AllUlcBadSignal = count;
+            //statRes.AllUlcRs = 0;// count;
+            //qury = string.Format(query_bad_signal, DateTime.Now.ToString("yyyy-MM-dd"), item.Id,0);
+            //count = db.Scalar<long>(qury);
+            //statRes.AllRvpBadSignal = count;
+            //qury = string.Format(query_bad_signal, DateTime.Now.ToString("yyyy-MM-dd"), item.Id, 1);
+            //count = db.Scalar<long>(qury);
+            //statRes.AllUlcBadSignal = count;
             statisticRes.Add(statRes);
-          }
+          //}
         }
       }
-      catch 
+      catch
       {
         return null;
       }
@@ -2673,7 +2632,8 @@ namespace InterUlc.Db
       }
     }
 
-    public List<MeterInfo> GetUlcMeters(int ctrl_id) {
+    public List<MeterInfo> GetUlcMeters(int ctrl_id)
+    {
       try
       {
         List<MeterInfo> lstI;
@@ -2692,7 +2652,8 @@ namespace InterUlc.Db
       }
     }
 
-    public void SetCrudMeterInfo(List<MeterInfo> meterInfos) {
+    public void SetCrudMeterInfo(List<MeterInfo> meterInfos)
+    {
       try
       {
         var dbFactory = new ServiceStack.OrmLite.OrmLiteConnectionFactory(
@@ -2708,14 +2669,14 @@ namespace InterUlc.Db
                 case CrudRecord.None:
                   break;
                 case CrudRecord.Add:
-                    db.Insert<MeterInfo>(item);
+                  db.Insert<MeterInfo>(item);
                   break;
                 case CrudRecord.Edit:
                   db.Update<MeterInfo>(item);
                   break;
                 case CrudRecord.Delete:
-                 //int x=db.Delete<MeterInfo>(item);
-                  int result=db.DeleteById<MeterInfo>(item.id);
+                  //int x=db.Delete<MeterInfo>(item);
+                  int result = db.DeleteById<MeterInfo>(item.id);
                   break;
                 default:
                   break;
