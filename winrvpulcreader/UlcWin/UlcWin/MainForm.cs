@@ -2531,8 +2531,8 @@ namespace UlcWin
               //item.crud_record = CrudRecord.Edit;
             }
             __db.SetCrudMeterInfo(ed.__meterInfos);
-            tsUpdate_Click(null, null);
-            txtBoxFilter_Cnanged(null, null);
+            tsUpdate_Click(sender, e);
+            //txtBoxFilter_Cnanged(null, null);
             //if (tsComboBoxDev.SelectedIndex == 2 || tsComboBoxDev.SelectedIndex == ed.cbType.SelectedIndex) 
             //{ 
 
